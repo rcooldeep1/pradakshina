@@ -101,6 +101,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .kv b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
 .track{position:relative;height:12px;margin:16px 0 4px;border-radius:6px;background:var(--off)}
 .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--bead);transition:width .4s}
+.fill.ready{background:var(--red);animation:pulse 1.2s ease-in-out infinite}
 .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
 .tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .wide{width:100%;margin-top:12px}
@@ -121,6 +122,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
   <div class="kv"><span>This round</span><b id="cDeg">0° of 360°</b></div>
   <div class="track" aria-hidden="true"><div id="cFill" class="fill"></div></div>
   <p id="cNote" class="note">Hold the phone flat, top pointing the way you walk. Each full clockwise circle adds a round; turning to bow and back again doesn't.</p>
+  <p class="note">A round can't count sooner than <b id="cMin">40</b> s after the last one, so quick spins don't add extra rounds. Testing at home? Set “Shortest possible round” to 5 in Settings.</p>
 </section>
 
 <style>
@@ -367,7 +369,8 @@ function renderGps(){
   $('mIn').style.left=(S.set.inR/span*100)+'%';$('mOut').style.left=(S.set.outR/span*100)+'%';
   $('tIn').textContent=S.set.inR;$('tOut').textContent=S.set.outR;$('tMin').textContent=S.set.minLap;
 }
-function renderCmp(){if(S.mode!=='compass'||cRaf)return;cRaf=requestAnimationFrame(()=>{cRaf=0;const p=Math.max(0,Math.min(360,cCum-cBase));$('cDeg').textContent=`${Math.round(p)}° of 360°`;$('cFill').style.width=(p/3.6)+'%'})}
+function renderCmp(){if(S.mode!=='compass'||cRaf)return;cRaf=requestAnimationFrame(()=>{cRaf=0;const raw=cCum-cBase,p=Math.max(0,Math.min(360,raw)),wait=Math.ceil((S.set.minLap*1000-(Date.now()-lastCount))/1000),hold=S.running&&raw>=360&&wait>0;
+  $('cDeg').textContent=hold?`Full circle · counts in ${wait} s`:`${Math.round(p)}° of 360°`;$('cFill').style.width=(p/3.6)+'%';$('cFill').classList.toggle('ready',hold);$('cMin').textContent=S.set.minLap})}
 function renderHist(){
   const H=S.hist,allM=H.reduce((a,r)=>a+Math.floor(num(r.total)/Math.max(1,num(r.target,108))),0);
   $('allTime').textContent=H.length?`All time: ${allM} mala${allM===1?'':'s'} across ${H.length} session${H.length===1?'':'s'}`:'';
@@ -423,7 +426,8 @@ $('helpOk').onclick=()=>{$('help').classList.remove('show');$('helpBtn').focus()
 $('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('show');$('help').classList.remove('show')}});
 $('clr').onclick=()=>{if(Date.now()-clrArm>3000){clrArm=Date.now();$('clr').textContent='Tap again to clear all history';setTimeout(()=>{$('clr').textContent='Clear history'},3000);return}clrArm=0;S.hist=[];save();render();$('clr').textContent='Clear history'};
-setInterval(()=>{if(!S.running)return;$('sTime').textContent=fmt(live());if(Date.now()-S.runAt>5000){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now();save()}},1000);
+setInterval(()=>{if(!S.running)return;$('sTime').textContent=fmt(live());
+  if(S.mode==='compass'){if(cCum-cBase>=360&&Date.now()-lastCount>=S.set.minLap*1000)add('compass');renderCmp()}if(Date.now()-S.runAt>5000){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now();save()}},1000);
 window.addEventListener('pagehide',()=>{if(S.running){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now()}save()});
 if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');
 render();
