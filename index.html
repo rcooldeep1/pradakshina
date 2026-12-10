@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pradakshina">
+<title>Pradakshina counter</title>
+<meta name="claude:search" content="A round counter for pradakshina or parikrama, walking circles around a temple idol, drawn as a 108-bead japa mala. Each round lights one bead; after 108 the count resets and adds one completed mala. Rounds are counted by GPS return to the starting point, compass turns or a large tap target, with a chime at each 108, a saved list of past sessions and a help panel for each counting method. Similar to a digital tally counter or japa counter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and devotional, readable at arm's length while walking
+   IDEA: a japa mala, 108 beads strung around a sumeru bead with its tassel
+   PICTURE: the mala itself; each round lights one saffron bead; the whole mala is the tap target
+   COLOUR+TYPE: saffron of a sadhu's robe as the band and beads, white or night-brown ground; Yatra One numerals, Mukta text
+   LAYOUT: saffron header band, then one phone column: method, mala with live count, actions, GPS or compass panel, stats, settings, history, help */
+:root{color-scheme:light dark;--bg:light-dark(#fffcf8,#160b05);--ink:light-dark(#2a1407,#f9ebde);--mute:light-dark(#7a5843,#cda791);--bead:light-dark(#f39a3e,#ffab5a);--lit:light-dark(#e2621a,#ff8a33);--off:light-dark(#f3e2d2,#3a2416);--red:light-dark(#c04f0c,#ff8a33);--onred:light-dark(#fff,#1f0c02);--line:light-dark(#ecd5c1,#42281a);--card:light-dark(#fff3e7,#24130a);--sf:light-dark(#d65a17,#b5480b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:560px;margin:0 auto;padding:14px max(4vw,16px) 56px}
+h1,h2,.num{font-family:"Yatra One",Mukta,serif;font-weight:400;line-height:1.05}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
+.btn.primary{background:var(--red);border-color:var(--red);color:var(--onred)}
+.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-14px calc(-1*max(4vw,16px)) 0;padding:16px max(4vw,16px) 18px;background:var(--sf);color:#fff;border-radius:0 0 22px 22px}
+.top h1{font-size:32px;margin:0}
+.tr{display:flex;align-items:center;gap:8px}
+.chip{font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:#8f3a06;font-weight:600;white-space:nowrap}
+.chip.on{box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+.hb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.8);background:transparent;color:#fff;font-weight:600}
+.top .hb:focus-visible{outline-color:#fff}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0 0;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.modes label{position:relative;display:grid;place-items:center;min-height:44px;padding:4px;border-radius:10px;font-size:15px;font-weight:600;line-height:1.15;text-align:center;cursor:pointer}
+.modes input{position:absolute;opacity:0;pointer-events:none}
+.modes label:has(input:checked){background:var(--red);color:var(--onred)}
+.modes label:has(input:disabled){opacity:.4;cursor:default}
+.modes label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.banner{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--lit);font-size:15px;line-height:1.4}
+.banner.flash{animation:fl .5s 3}
+@keyframes fl{50%{border-color:var(--red);background:var(--off)}}
+</style>
+<header class="top">
+  <h1>Pradakshina</h1>
+  <div class="tr"><span id="chip" class="chip">Ready</span><button id="helpBtn" class="hb" type="button">Help</button></div>
+</header>
+<div class="modes" role="radiogroup" aria-label="Counting method">
+  <label><input type="radio" name="mode" value="gps"><span>GPS + tap</span></label>
+  <label><input type="radio" name="mode" value="tap"><span>Tap only</span></label>
+  <label><input type="radio" name="mode" value="compass"><span>Compass + tap</span></label>
+</div>
+<p id="frameNote" class="banner" hidden><b>Inside the Claude app, only tapping works.</b> Claude blocks location and compass here, so GPS and Compass are greyed out. Tap only is already on: tap the mala each round. For GPS, open this page from its own web address in Safari or Chrome.</p>
+
+<style>
+.mala{display:block;position:relative;width:min(100%,430px);aspect-ratio:400/420;margin:10px auto 0;padding:0;border:0;background:none;border-radius:50%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mala svg{position:absolute;inset:0;width:100%;height:100%}
+.thread{fill:none;stroke:var(--line);stroke-width:1.5}
+.guru{fill:var(--red)}
+.b{fill:var(--off);transition:fill .25s}
+.b.on{fill:var(--lit)}
+.b.nx{fill:var(--bead);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.ctr{position:absolute;left:50%;top:46.7%;transform:translate(-50%,-50%);display:grid;justify-items:center;width:64%;pointer-events:none}
+#cnt{font-size:clamp(86px,30vw,140px);line-height:.95;font-variant-numeric:tabular-nums}
+#of{font-size:16px;color:var(--mute)}
+.pill{margin-top:10px;padding:3px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:600;white-space:nowrap}
+.mala.pop .ctr{animation:pop .35s ease-out}
+@keyframes pop{40%{transform:translate(-50%,-50%) scale(1.08)}}
+.mala.holding #cnt{color:var(--red)}
+.hint{text-align:center;color:var(--mute);font-size:15px;margin:4px 0 14px}
+.acts{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px}
+</style>
+<button id="mala" class="mala" type="button" aria-label="Add one round">
+  <svg id="ring" viewBox="0 0 400 420" aria-hidden="true"></svg>
+  <span class="ctr"><span id="cnt" class="num">0</span><span id="of">of 108</span><span id="pill" class="pill">First mala</span></span>
+</button>
+<p id="hint" class="hint">Tap the mala each time you pass your starting point.</p>
+<div class="acts">
+  <button id="undo" class="btn" type="button">−1 Undo</button>
+  <button id="run" class="btn primary" type="button">Start</button>
+  <button id="end" class="btn" type="button">End &amp; save</button>
+</div>
+
+<style>
+.panel{margin-top:18px;padding:14px 16px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.panel h2{font-size:22px;margin:0 0 6px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:16px}
+.kv b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.track{position:relative;height:12px;margin:16px 0 4px;border-radius:6px;background:var(--off)}
+.fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;background:var(--bead);transition:width .4s}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.wide{width:100%;margin-top:12px}
+</style>
+<section id="gpsBox" class="panel" hidden>
+  <h2>Starting point</h2>
+  <div class="kv"><span>Start point</span><b id="gStart">Not set</b></div>
+  <div class="kv"><span>Distance from start</span><b id="gDist">—</b></div>
+  <div class="kv"><span>GPS accuracy</span><b id="gAcc">—</b></div>
+  <div class="track" aria-hidden="true"><div id="gFill" class="fill"></div><i id="mIn" class="mark"></i><i id="mOut" class="mark"></i></div>
+  <div class="tl"><span>Start zone</span><span>Leave zone</span></div>
+  <button id="setStart" class="btn wide" type="button">Set start point here</button>
+  <p id="gNote" class="note"></p>
+  <p class="note">A round counts when you go at least <b id="tOut">12</b> m from the start, come back within <b id="tIn">5</b> m, and <b id="tMin">40</b> s have passed. Inside buildings GPS often drifts 10–30 m; when accuracy shows weak, tap the mala instead.</p>
+</section>
+<section id="cmpBox" class="panel" hidden>
+  <h2>Compass</h2>
+  <div class="kv"><span>This round</span><b id="cDeg">0° of 360°</b></div>
+  <div class="track" aria-hidden="true"><div id="cFill" class="fill"></div></div>
+  <p id="cNote" class="note">Hold the phone flat, top pointing the way you walk. Each full clockwise circle adds a round; turning to bow and back again doesn't.</p>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.stats div{padding:10px 14px;border-radius:16px;border:1px solid var(--line)}
+.stats b{display:block;font:400 30px/1.15 "Yatra One",Mukta,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats span{font-size:14px;color:var(--mute)}
+@media(min-width:520px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section class="stats" aria-label="This session">
+  <div><b id="sMalas">0</b><span id="sMalasL">Malas of 108</span></div>
+  <div><b id="sTotal">0</b><span>Total rounds</span></div>
+  <div><b id="sTime">0:00</b><span>Time</span></div>
+  <div><b id="sLap">—</b><span>Average round</span></div>
+</section>
+
+<style>
+details{margin-top:20px;border-top:1px solid var(--line)}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-size:18px;cursor:pointer}
+.set{display:grid;gap:6px;padding:0 0 12px}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px}
+.set input[type=number]{width:92px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;text-align:right}
+.set input[type=checkbox]{width:26px;height:26px;accent-color:var(--red);flex:none}
+.set h3{font-size:14px;font-weight:700;color:var(--mute);margin:10px 0 0}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hist .t{font-weight:600}.hist .s{font-size:14px;color:var(--mute)}.hist .r{text-align:right;white-space:nowrap}
+.hist .n{font:400 22px/1.2 "Yatra One",Mukta,serif;text-align:right;white-space:nowrap}
+.hist .empty{display:block;color:var(--mute);border:0}
+</style>
+<details>
+  <summary>Settings</summary>
+  <div class="set">
+    <label>Rounds per mala <input id="sTarget" type="number" inputmode="numeric" min="1" max="1008"></label>
+    <label>Tick sound each round <input id="sTick" type="checkbox" switch></label>
+    <label>Chime at each finished mala <input id="sChime" type="checkbox" switch></label>
+    <label>Press and hold to count (pocket-safe) <input id="sHold" type="checkbox" switch></label>
+    <p class="note">iPhone doesn't let web pages vibrate on their own, so a soft tick stands in for each round. Taps may still give a light buzz.</p>
+    <h3>GPS</h3>
+    <label>Start zone radius, m <input id="sIn" type="number" inputmode="numeric" min="2" max="30"></label>
+    <label>Leave distance, m <input id="sOut" type="number" inputmode="numeric" min="4" max="100"></label>
+    <label>Shortest possible round, s <input id="sMin" type="number" inputmode="numeric" min="5" max="600"></label>
+    <label>Ignore GPS worse than, m <input id="sAcc" type="number" inputmode="numeric" min="5" max="100"></label>
+  </div>
+</details>
+<details open>
+  <summary>History</summary>
+  <p id="allTime" class="note"></p>
+  <ul id="hist" class="hist"></ul>
+  <button id="clr" class="btn wide" type="button" hidden>Clear history</button>
+</details>
+<p class="credit">Created by Kuldeep Rathod</p>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:9;display:none;place-items:center;padding:20px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ov.show{display:grid}
+.card{width:min(100%,380px);padding:26px 22px 22px;border-radius:24px;background:var(--card);border:1px solid var(--line);text-align:center;box-shadow:0 20px 50px rgba(60,10,10,.25)}
+.card h2{font-size:24px;margin:0}
+.card .big{font-size:96px;color:var(--red);line-height:1}
+.card p{margin:4px 0}
+.credit{margin:28px 0 0;text-align:center;font-size:13px;color:var(--mute);opacity:.8}
+.hcard{max-height:86vh;overflow-y:auto;text-align:left;padding:22px 20px 18px}
+.hcard h2{margin-bottom:4px}
+.hcard h3{font-size:18px;margin:18px 0 4px;color:var(--red)}
+.hcard ol,.hcard ul{margin:0;padding-inline-start:22px}
+.hcard li{margin:4px 0;font-size:16px}
+.hcard .credit{margin-top:18px}
+</style>
+<div id="ov" class="ov" role="dialog" aria-modal="true" aria-labelledby="sumH">
+  <div class="card">
+    <h2 id="sumH">Session complete</h2>
+    <div id="sumM" class="num big">0</div>
+    <p id="sumMl"><b>malas of 108</b></p>
+    <p id="sumR"></p>
+    <p id="sumT" class="note"></p>
+    <button id="sumOk" class="btn primary wide" type="button">Start a new session</button>
+  </div>
+</div>
+<div id="help" class="ov" role="dialog" aria-modal="true" aria-labelledby="helpH">
+  <div class="card hcard">
+    <h2 id="helpH">How to use</h2>
+    <h3>Getting started</h3>
+    <ol>
+      <li>Pick a method at the top: GPS + tap, Tap only or Compass + tap.</li>
+      <li>Tap Start, or simply tap the mala.</li>
+      <li>Each round lights one bead. At 108 a bell rings, the count goes back to 0 and one mala is added.</li>
+      <li>Missed a round? Tap the mala. Counted one by mistake? Press −1 Undo.</li>
+      <li>When you finish, tap End &amp; save twice to see your total.</li>
+    </ol>
+    <h3>Tap only</h3>
+    <ul>
+      <li>Tap anywhere on the mala each time you pass your starting point.</li>
+      <li>Works everywhere, including inside the Claude app.</li>
+      <li>Two taps within one second count as one.</li>
+      <li>Phone in your pocket? Turn on “Press and hold to count” in Settings so a brush doesn't add a round.</li>
+    </ul>
+    <h3>GPS + tap</h3>
+    <ul>
+      <li>Works only when this page is opened from its own web address in Safari or Chrome, not inside the Claude app.</li>
+      <li>Stand at your starting point, tap “Set start point here” and stay still for about 5 seconds.</li>
+      <li>Tap Start and walk. By default, a round counts when you go 12 m away, come back within 5 m of the start, and at least 40 seconds have passed.</li>
+      <li>Watch GPS accuracy. Good or fair is fine; weak means GPS is guessing, so tap the mala instead.</li>
+      <li>Distances and the shortest round time can be changed in Settings.</li>
+    </ul>
+    <h3>Compass + tap</h3>
+    <ul>
+      <li>Also needs the page opened outside the Claude app.</li>
+      <li>On iPhone, tap Allow when asked for motion access.</li>
+      <li>Hold the phone flat in your hand, top pointing the way you walk.</li>
+      <li>Each full clockwise circle counts one round. Turning to bow and back doesn't count.</li>
+      <li>Keep the phone away from metal railings and speakers, which can confuse the compass.</li>
+    </ul>
+    <h3>For every method</h3>
+    <ul>
+      <li>Keep the screen on and the page open. If the phone locks, GPS and compass stop counting.</li>
+      <li>iPhone plays a soft tick each round; Android vibrates.</li>
+      <li>Your count is saved on this phone, and History keeps every finished session.</li>
+    </ul>
+    <button id="helpOk" class="btn primary wide" type="button">Close</button>
+    <p class="credit">Created by Kuldeep Rathod</p>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='pradakshina.v1',N=108,CX=200,CY=196,R=170,GAP=7;
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const canVib=typeof navigator.vibrate==='function';
+const D={target:108,total:0,laps:[],elapsed:0,runAt:0,running:false,mode:'gps',start:null,set:{inR:5,outR:12,minLap:40,maxAcc:20,tick:!canVib,chime:true,hold:false},hist:[]};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')return{...D,...v,set:{...D.set,...(v.set||{})}}}catch(e){}return JSON.parse(JSON.stringify(D))};
+const S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S.running=false;
+if(!Array.isArray(S.laps))S.laps=[];
+if(!Array.isArray(S.hist))S.hist=[];
+if(inFrame&&S.mode!=='tap')S.mode='tap';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
+const p2=n=>String(n).padStart(2,'0');
+const fmt=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?`${h}:${p2(m)}:${p2(s)}`:`${m}:${p2(s)}`};
+const live=()=>S.elapsed+(S.running?Date.now()-S.runAt:0);
+const avgLap=()=>{const L=S.laps.slice(-22),d=[];for(let i=1;i<L.length;i++){const x=L[i]-L[i-1];if(x<600000)d.push(x)}return d.length?d.reduce((a,b)=>a+b,0)/d.length:0};
+
+/* the mala */
+const ring=$('ring'),step=(360-2*GAP)/(N-1);
+const pt=a=>{const r=a*Math.PI/180;return[CX+R*Math.cos(r),CY+R*Math.sin(r)]};
+ring.innerHTML=`<circle class="thread" cx="${CX}" cy="${CY}" r="${R}"/>`+
+  Array.from({length:N},(_,i)=>{const[x,y]=pt(90+GAP+i*step);return`<circle class="b" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6"/>`}).join('')+
+  `<path class="guru" opacity=".8" d="M${CX-3} ${CY+R+8}h6l9 36h-24z"/><circle class="guru" cx="${CX}" cy="${CY+R}" r="11"/><circle cx="${CX-3.5}" cy="${CY+R-3.5}" r="3.5" fill="#fff" opacity=".45"/>`;
+const beads=[...ring.querySelectorAll('.b')];
+
+/* sound and haptics */
+let ac=null;
+const audio=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){ac=null}};
+const tone=(f,t0,dur,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+dur+.05)};
+const tick=()=>{if(!ac)return;try{tone(1250,ac.currentTime,.11,.3)}catch(e){}};
+const chime=()=>{if(!ac)return;try{const t=ac.currentTime;[0,1.4].forEach(d=>[[523,.45,3.4],[1048,.18,2.4],[1442,.12,1.8],[2830,.05,1]].forEach(([f,v,du])=>tone(f,t+d,du,v)))}catch(e){}};
+const hl=document.createElement('label');hl.style.display='none';hl.setAttribute('aria-hidden','true');hl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(hl);
+const buzz=n=>{if(canVib){try{navigator.vibrate(n>1?[90,70,90,70,280]:70)}catch(e){}return}for(let i=0;i<n;i++)setTimeout(()=>{try{hl.click()}catch(e){}},i*140)};
+const fb=done=>{buzz(done?3:1);if(done&&S.set.chime)chime();else if(S.set.tick)tick();const m=$('mala');m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')};
+
+/* counting */
+let lastCount=S.laps.length?S.laps[S.laps.length-1]:0,lastTap=0,gState='near',ds=null,cPrev=null,cCum=0,cBase=0;
+function add(src){
+  const now=Date.now();
+  if(src==='tap'){if(now-lastTap<1000)return;lastTap=now}
+  if(!S.running)startRun();
+  S.total++;S.laps.push(now);if(S.laps.length>500)S.laps.splice(0,S.laps.length-500);
+  lastCount=now;gState='near';
+  if(src==='compass')cBase+=360;else cBase=cCum;
+  fb(S.total%S.target===0);save();render();
+}
+$('undo').onclick=()=>{audio();if(!S.total)return;S.total--;S.laps.pop();save();render()};
+function startRun(){if(S.running)return;audio();S.running=true;S.runAt=Date.now();sensorsOn();wake();save();render()}
+function pause(){if(!S.running)return;S.elapsed+=Date.now()-S.runAt;S.running=false;sensorsOff();unwake();save();render()}
+$('run').onclick=()=>S.running?pause():startRun();
+function sensorsOn(){if(S.mode==='gps')gpsOn();if(S.mode==='compass')compassOn()}
+function sensorsOff(){if(!setting)gpsOff();compassOff()}
+
+/* GPS */
+let wid=null,setting=null,lastFix=null;
+const gNote=t=>{$('gNote').textContent=t};
+function gpsOn(){if(wid!==null||inFrame)return;if(!navigator.geolocation){gNote('This browser has no GPS access. Tapping still works.');return}wid=navigator.geolocation.watchPosition(onFix,onGErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+function gpsOff(){if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null}}
+function onGErr(e){gNote(e.code===1?'Location was refused. Allow it in iPhone Settings › Privacy › Location Services › Safari Websites, then reload. Tapping still works.':'No GPS fix yet. Indoors this can take a minute; tap the mala meanwhile.')}
+const dist=(a,b)=>{const k=Math.PI/180,x=(b.lon-a.lon)*k*Math.cos((a.lat+b.lat)*k/2),y=(b.lat-a.lat)*k;return Math.hypot(x,y)*6371000};
+function onFix(p){
+  const f={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||999};lastFix=f;
+  if(setting){setting.push(f);if(setting.length>=5)finishStart();renderGps();return}
+  if(!S.start){gNote('Stand at your starting point and tap “Set start point here”.');renderGps();return}
+  if(f.acc>S.set.maxAcc){gNote(`GPS is too weak here (±${Math.round(f.acc)} m). Tap the mala when you pass the start.`);renderGps();return}
+  const d=dist(S.start,f);ds=ds==null?d:ds*.4+d*.6;gNote('');
+  if(ds>=S.set.outR)gState='away';
+  else if(ds<=S.set.inR&&gState==='away'&&S.running&&Date.now()-lastCount>=S.set.minLap*1000)add('gps');
+  renderGps();
+}
+function finishStart(){let w=0,la=0,lo=0,best=999;for(const f of setting){const k=1/Math.max(f.acc,1)**2;w+=k;la+=f.lat*k;lo+=f.lon*k;best=Math.min(best,f.acc)}S.start={lat:la/w,lon:lo/w,acc:best};setting=null;gState='near';ds=0;save();if(!S.running)gpsOff();gNote('Start point saved. Begin walking.')}
+$('setStart').onclick=()=>{audio();if(inFrame)return;setting=[];gNote('Stand still at the start for a few seconds…');gpsOn();renderGps()};
+
+/* compass */
+let cOn=false,cRaf=0;
+const cNote=t=>{$('cNote').textContent=t};
+function onOri(e){
+  const h=(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);
+  if(h==null)return;
+  if(cPrev!==null)cCum+=((h-cPrev+540)%360)-180;
+  cPrev=h;
+  if(cCum-cBase>=360&&S.running&&Date.now()-lastCount>=S.set.minLap*1000)add('compass');
+  renderCmp();
+}
+function compassOn(){
+  if(cOn||inFrame)return;
+  const go=()=>{cPrev=null;window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('deviceorientation',onOri);cOn=true};
+  const DOE=window.DeviceOrientationEvent;
+  if(DOE&&typeof DOE.requestPermission==='function')DOE.requestPermission().then(r=>r==='granted'?go():cNote('Motion access was refused. Tapping still works.')).catch(()=>cNote('Tap Start or Resume to allow compass access.'));
+  else if(DOE)go();else cNote('This browser has no compass access. Tapping still works.');
+}
+function compassOff(){if(!cOn)return;window.removeEventListener('deviceorientationabsolute',onOri);window.removeEventListener('deviceorientation',onOri);cOn=false}
+
+/* keep the screen on */
+let wl=null;
+async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;renderChip()})}}catch(e){wl=null}renderChip()}
+function unwake(){try{if(wl)wl.release()}catch(e){}wl=null;renderChip()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.running)wake()});
+
+/* drawing */
+function renderChip(){
+  const c=$('chip');c.textContent=S.running?(wl?'Counting · screen on':'Counting'):(S.total||S.elapsed?'Paused':'Ready');c.classList.toggle('on',S.running);
+  let h=S.set.hold?'Press and hold the mala for half a second to add a round.':'Tap the mala each time you pass your starting point.';
+  if(S.running&&!wl&&S.mode!=='tap')h+=' Keep the screen on and Safari open, or counting pauses.';
+  $('hint').textContent=h;
+}
+function renderGps(){
+  if(S.mode!=='gps')return;
+  $('gStart').textContent=setting?`Reading ${setting.length}/5…`:S.start?`Saved (±${Math.round(S.start.acc)} m)`:'Not set';
+  $('setStart').textContent=S.start?'Reset start point here':'Set start point here';
+  $('gAcc').textContent=lastFix?`±${Math.round(lastFix.acc)} m · ${lastFix.acc<=8?'good':lastFix.acc<=S.set.maxAcc?'fair':'weak'}`:'—';
+  const st=ds==null?'':ds<=S.set.inR?'at start':ds>=S.set.outR?'far side':gState==='away'?'returning':'leaving';
+  $('gDist').textContent=ds==null||!S.start?'—':`${ds.toFixed(1)} m · ${st}`;
+  const span=S.set.outR*1.5;
+  $('gFill').style.width=(ds==null?0:Math.min(ds/span,1)*100)+'%';
+  $('mIn').style.left=(S.set.inR/span*100)+'%';$('mOut').style.left=(S.set.outR/span*100)+'%';
+  $('tIn').textContent=S.set.inR;$('tOut').textContent=S.set.outR;$('tMin').textContent=S.set.minLap;
+}
+function renderCmp(){if(S.mode!=='compass'||cRaf)return;cRaf=requestAnimationFrame(()=>{cRaf=0;const p=Math.max(0,Math.min(360,cCum-cBase));$('cDeg').textContent=`${Math.round(p)}° of 360°`;$('cFill').style.width=(p/3.6)+'%'})}
+function renderHist(){
+  const H=S.hist,allM=H.reduce((a,r)=>a+Math.floor(num(r.total)/Math.max(1,num(r.target,108))),0);
+  $('allTime').textContent=H.length?`All time: ${allM} mala${allM===1?'':'s'} across ${H.length} session${H.length===1?'':'s'}`:'';
+  $('clr').hidden=!H.length;
+  $('hist').innerHTML=H.length?H.map(r=>{const t=Math.max(1,num(r.target,108)),tot=num(r.total),m=Math.floor(tot/t),c=tot%t,dt=new Date(num(r.d));
+    return`<li><span class="t">${esc(dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</span><span class="n">${m} × ${t}</span><span class="s">${esc(dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))} · ${fmt(num(r.ms))}</span><span class="s r">${c?`+${c} · `:''}${tot} rounds</span></li>`}).join(''):'<li class="empty">Finished sessions appear here.</li>';
+}
+function render(){
+  const t=S.target,m=Math.floor(S.total/t),c=S.total%t,lit=Math.round(c/t*N);
+  $('cnt').textContent=c;$('of').textContent='of '+t;
+  $('pill').textContent=m?`${m} mala${m>1?'s':''} complete`:'First mala';
+  beads.forEach((b,i)=>{b.classList.toggle('on',i<lit);b.classList.toggle('nx',i===lit&&S.running)});
+  $('sMalas').textContent=m;$('sMalasL').textContent=`Malas of ${t}`;$('sTotal').textContent=S.total;$('sTime').textContent=fmt(live());
+  const a=avgLap();$('sLap').textContent=a?fmt(a):'—';
+  $('run').textContent=S.running?'Pause':(S.total||S.elapsed?'Resume':'Start');
+  $('undo').disabled=!S.total;
+  document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===S.mode;r.disabled=inFrame&&r.value!=='tap'});
+  $('frameNote').hidden=!inFrame;$('gpsBox').hidden=S.mode!=='gps';$('cmpBox').hidden=S.mode!=='compass';
+  renderChip();renderGps();renderCmp();renderHist();
+}
+
+/* controls */
+const mala=$('mala');let holdT=null;
+mala.addEventListener('pointerdown',()=>{audio();if(!S.set.hold)return;mala.classList.add('holding');holdT=setTimeout(()=>{holdT=null;mala.classList.remove('holding');add('hold')},550)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>mala.addEventListener(t,()=>{if(holdT){clearTimeout(holdT);holdT=null;mala.classList.remove('holding')}}));
+mala.addEventListener('click',()=>{if(!S.set.hold)add('tap')});
+mala.addEventListener('contextmenu',e=>e.preventDefault());
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;audio();sensorsOff();S.mode=r.value;if(S.running)sensorsOn();if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');save();render()}));
+document.querySelectorAll('.modes label').forEach(l=>l.addEventListener('click',()=>{if(!l.querySelector('input').disabled)return;const b=$('frameNote');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}));
+[['sTarget','target',1,1008],['sIn','inR',2,30],['sOut','outR',4,100],['sMin','minLap',5,600],['sAcc','maxAcc',5,100]].forEach(([id,k,lo,hi])=>{
+  const el=$(id);el.value=k==='target'?S.target:S.set[k];
+  el.addEventListener('change',()=>{const v=Math.round(Math.min(hi,Math.max(lo,num(el.value,lo))));if(k==='target')S.target=v;else S.set[k]=v;el.value=v;
+    if(S.set.outR<S.set.inR+3){S.set.outR=S.set.inR+3;$('sOut').value=S.set.outR}save();render()});
+});
+[['sTick','tick'],['sChime','chime'],['sHold','hold']].forEach(([id,k])=>{const el=$(id);el.checked=!!S.set[k];
+  el.addEventListener('change',()=>{S.set[k]=el.checked;save();render();if(el.checked&&k!=='hold'){audio();if(k==='tick')tick();else chime()}})});
+let endArm=0,clrArm=0;
+$('end').onclick=()=>{
+  if(!S.total&&!live())return;
+  if(Date.now()-endArm>3000){endArm=Date.now();$('end').textContent='Tap to confirm';setTimeout(()=>{if(endArm&&Date.now()-endArm>=2900){endArm=0;$('end').textContent='End & save'}},3000);return}
+  endArm=0;$('end').textContent='End & save';pause();
+  const r={d:Date.now(),total:S.total,target:S.target,ms:S.elapsed,avg:avgLap()};
+  S.hist.unshift(r);if(S.hist.length>300)S.hist.length=300;S.total=0;S.laps=[];S.elapsed=0;lastCount=0;save();render();
+  const m=Math.floor(r.total/r.target),c=r.total%r.target;
+  $('sumM').textContent=m;$('sumMl').innerHTML=`<b>${m===1?'mala':'malas'} of ${r.target}</b>`;
+  $('sumR').textContent=c?`+ ${c} more round${c>1?'s':''}`:'No extra rounds';
+  $('sumT').textContent=`${r.total} pradakshina in all · ${fmt(r.ms)}${r.avg?` · ${fmt(r.avg)} per round`:''}`;
+  $('ov').classList.add('show');$('sumOk').focus();
+};
+$('sumOk').onclick=()=>$('ov').classList.remove('show');
+$('helpBtn').onclick=()=>{$('help').classList.add('show');$('helpOk').focus({preventScroll:true});$('help').querySelector('.hcard').scrollTop=0};
+$('helpOk').onclick=()=>{$('help').classList.remove('show');$('helpBtn').focus()};
+$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('show');$('help').classList.remove('show')}});
+$('clr').onclick=()=>{if(Date.now()-clrArm>3000){clrArm=Date.now();$('clr').textContent='Tap again to clear all history';setTimeout(()=>{$('clr').textContent='Clear history'},3000);return}clrArm=0;S.hist=[];save();render();$('clr').textContent='Clear history'};
+setInterval(()=>{if(!S.running)return;$('sTime').textContent=fmt(live());if(Date.now()-S.runAt>5000){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now();save()}},1000);
+window.addEventListener('pagehide',()=>{if(S.running){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now()}save()});
+if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');
+render();
+}
+</script>
+</body>
+</html>
