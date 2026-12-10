@@ -292,11 +292,11 @@ function add(src){
   if(!S.running)startRun();
   S.total++;S.laps.push(now);if(S.laps.length>500)S.laps.splice(0,S.laps.length-500);
   lastCount=now;gState='near';
-  if(src==='compass')cBase+=360;else cBase=cCum;
+  if(src==='compass')cBase=Math.max(cBase+360,cCum-20);else cBase=cCum;
   fb(S.total%S.target===0);save();render();
 }
 $('undo').onclick=()=>{audio();if(!S.total)return;S.total--;S.laps.pop();save();render()};
-function startRun(){if(S.running)return;audio();S.running=true;S.runAt=Date.now();sensorsOn();wake();save();render()}
+function startRun(){if(S.running)return;audio();if(!S.total&&!S.elapsed){lastCount=Date.now();gState='near';cBase=cCum}S.running=true;S.runAt=Date.now();sensorsOn();wake();save();render()}
 function pause(){if(!S.running)return;S.elapsed+=Date.now()-S.runAt;S.running=false;sensorsOff();unwake();save();render()}
 $('run').onclick=()=>S.running?pause():startRun();
 function sensorsOn(){if(S.mode==='gps')gpsOn();if(S.mode==='compass')compassOn()}
@@ -395,7 +395,7 @@ mala.addEventListener('pointerdown',()=>{audio();if(!S.set.hold)return;mala.clas
 ['pointerup','pointercancel','pointerleave'].forEach(t=>mala.addEventListener(t,()=>{if(holdT){clearTimeout(holdT);holdT=null;mala.classList.remove('holding')}}));
 mala.addEventListener('click',()=>{if(!S.set.hold)add('tap')});
 mala.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;audio();sensorsOff();S.mode=r.value;if(S.running)sensorsOn();if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');save();render()}));
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;audio();sensorsOff();S.mode=r.value;cBase=cCum;gState='near';if(S.running)sensorsOn();if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');save();render()}));
 document.querySelectorAll('.modes label').forEach(l=>l.addEventListener('click',()=>{if(!l.querySelector('input').disabled)return;const b=$('frameNote');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}));
 [['sTarget','target',1,1008],['sIn','inR',2,30],['sOut','outR',4,100],['sMin','minLap',5,600],['sAcc','maxAcc',5,100]].forEach(([id,k,lo,hi])=>{
   const el=$(id);el.value=k==='target'?S.target:S.set[k];
@@ -410,7 +410,7 @@ $('end').onclick=()=>{
   if(Date.now()-endArm>3000){endArm=Date.now();$('end').textContent='Tap to confirm';setTimeout(()=>{if(endArm&&Date.now()-endArm>=2900){endArm=0;$('end').textContent='End & save'}},3000);return}
   endArm=0;$('end').textContent='End & save';pause();
   const r={d:Date.now(),total:S.total,target:S.target,ms:S.elapsed,avg:avgLap()};
-  S.hist.unshift(r);if(S.hist.length>300)S.hist.length=300;S.total=0;S.laps=[];S.elapsed=0;lastCount=0;save();render();
+  S.hist.unshift(r);if(S.hist.length>300)S.hist.length=300;S.total=0;S.laps=[];S.elapsed=0;lastCount=0;gState='near';cCum=0;cBase=0;cPrev=null;save();render();
   const m=Math.floor(r.total/r.target),c=r.total%r.target;
   $('sumM').textContent=m;$('sumMl').innerHTML=`<b>${m===1?'mala':'malas'} of ${r.target}</b>`;
   $('sumR').textContent=c?`+ ${c} more round${c>1?'s':''}`:'No extra rounds';
