@@ -457,10 +457,19 @@ const line=r=>{const t=Math.max(1,num(r.target,108)),tot=num(r.total),m=Math.flo
   return`${dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}: ${m} mala${m===1?'':'s'} of ${t}${c?` + ${c}`:''} = ${tot} pradakshina, ${fmt(num(r.ms))}`};
 
 /* controls */
-const mala=$('mala');let holdT=null;
-mala.addEventListener('pointerdown',()=>{audio();if(!S.set.hold)return;mala.classList.add('holding');holdT=setTimeout(()=>{holdT=null;mala.classList.remove('holding');add('hold')},550)});
-['pointerup','pointercancel','pointerleave'].forEach(t=>mala.addEventListener(t,()=>{if(holdT){clearTimeout(holdT);holdT=null;mala.classList.remove('holding')}}));
-mala.addEventListener('click',()=>{if(!S.set.hold)add('tap')});
+/* press-and-hold: touch events with preventDefault stop iPhone's own long-press from cancelling the hold */
+function holdTo(el,ms,fn,cls,when,onShort){let t=null,on=false;
+  const go=()=>{audio();clearTimeout(t);on=true;el.classList.add(cls);t=setTimeout(()=>{t=null;on=false;el.classList.remove(cls);fn()},ms)};
+  const stop=()=>{if(t){clearTimeout(t);t=null;if(on&&onShort)onShort()}on=false;el.classList.remove(cls)};
+  el.addEventListener('touchstart',e=>{if(when&&!when())return;e.preventDefault();go()},{passive:false});
+  el.addEventListener('touchend',stop);el.addEventListener('touchcancel',()=>{clearTimeout(t);t=null;on=false;el.classList.remove(cls)});
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||(when&&!when()))return;go()});
+  ['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,e=>{if(e.pointerType!=='touch')stop()}));
+}
+const mala=$('mala');
+mala.addEventListener('pointerdown',()=>audio());
+holdTo(mala,450,()=>add('hold'),'holding',()=>S.set.hold,()=>toast('Pocket-safe is on: press and hold'));
+mala.addEventListener('click',()=>{if(S.set.hold){toast('Pocket-safe is on: press and hold');return}add('tap')});
 mala.addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;audio();sensorsOff();S.mode=r.value;cBase=cCum;gState='near';if(S.mode==='gps'&&!S.start)needStart=true;if(S.running)sensorsOn();if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');save();render()}));
 document.querySelectorAll('.modes label').forEach(l=>l.addEventListener('click',()=>{if(!l.querySelector('input').disabled)return;const b=$('frameNote');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}));
@@ -488,10 +497,7 @@ let lastSum=null;
 $('sumCopy').onclick=()=>{if(lastSum)copyText($('sumCopy'),'Pradakshina\n'+line(lastSum)+(lastSum.avg?`, ${fmt(lastSum.avg)} per round`:''),'Copy summary')};
 $('cpy').onclick=()=>copyText($('cpy'),'Pradakshina history\n'+S.hist.map(line).join('\n'),'Copy history');
 /* pocket lock */
-const holdTo=(el,ms,fn,cls)=>{let t=null;const stop=()=>{if(t){clearTimeout(t);t=null}el.classList.remove(cls)};
-  el.addEventListener('pointerdown',e=>{e.preventDefault();audio();stop();el.classList.add(cls);t=setTimeout(()=>{t=null;el.classList.remove(cls);fn()},ms)});
-  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,stop))};
-holdTo($('lkHold'),600,()=>add('hold'),'holding');
+holdTo($('lkHold'),450,()=>add('hold'),'holding',null,()=>toast('Press and hold to add a round'));
 holdTo($('lkOpen'),1000,()=>{$('lock').hidden=true;$('lockBtn').focus()},'opening');
 $('lock').addEventListener('contextmenu',e=>e.preventDefault());
 $('lockBtn').onclick=()=>{if(!S.running)startRun();$('lock').hidden=false;renderLock()};
