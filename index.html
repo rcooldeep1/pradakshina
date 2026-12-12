@@ -13,7 +13,7 @@
 <meta name="claude:search" content="A round counter for pradakshina or parikrama, walking circles around a temple idol, drawn as a 108-bead japa mala. Each round lights one bead; after 108 the count resets and adds one completed mala. Rounds are counted by GPS return to the starting point, compass turns or a large tap target, with a chime at each 108, a black pocket-safe lock screen, a pledge progress bar across sessions, a saved list of past sessions and a help panel for each counting method. Similar to a digital tally counter or japa counter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Yatra+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Mukta+Vaani:wght@400;600;700&family=Yatra+One&display=swap" rel="stylesheet">
 <script data-goatcounter="https://pradakshina.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <style>
 /* VOICE: quiet and devotional, readable at arm's length while walking
@@ -24,9 +24,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#fffcf8,#160b05);--ink:light-dark(#2a1407,#f9ebde);--mute:light-dark(#7a5843,#cda791);--bead:light-dark(#f39a3e,#ffab5a);--lit:light-dark(#e2621a,#ff8a33);--off:light-dark(#f3e2d2,#3a2416);--red:light-dark(#c04f0c,#ff8a33);--onred:light-dark(#fff,#1f0c02);--line:light-dark(#ecd5c1,#42281a);--card:light-dark(#fff3e7,#24130a);--sf:light-dark(#d65a17,#b5480b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,"Mukta Vaani",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:560px;margin:0 auto;padding:14px max(4vw,16px) 56px}
-h1,h2,.num{font-family:"Yatra One",Mukta,serif;font-weight:400;line-height:1.05}
+h1,h2,.num{font-family:"Yatra One",Mukta,"Mukta Vaani",serif;font-weight:400;line-height:1.05}
+html[lang=gu] h1,html[lang=gu] h2{font-family:"Mukta Vaani",Mukta,sans-serif;font-weight:700;line-height:1.2}
+html[lang=gu] .num,html[lang=gu] .stats b,html[lang=gu] .hist .n{font-family:"Mukta Vaani",Mukta,sans-serif;font-weight:700}
 button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .btn{min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:600;white-space:nowrap}
@@ -42,7 +44,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:-14px calc(-1*max(4vw,16px)) 0;padding:16px max(4vw,16px) 18px;background:var(--sf);color:#fff;border-radius:0 0 22px 22px}
 .top h1{font-size:32px;margin:0}
-.tr{display:flex;align-items:center;gap:8px}
+.tr{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
+.lang{padding:0 12px;font:inherit;font-size:15px;font-weight:600;-webkit-appearance:none;appearance:none;text-align:center;cursor:pointer}
+.lang option{color:#2a1407;background:#fff}
 .chip{font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:#8f3a06;font-weight:600;white-space:nowrap}
 .chip.on{box-shadow:0 0 0 3px rgba(255,255,255,.4)}
 .hb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.8);background:transparent;color:#fff;font-weight:600}
@@ -58,15 +62,15 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 @keyframes fl{50%{border-color:var(--red);background:var(--off)}}
 </style>
 <header class="top">
-  <h1>Pradakshina</h1>
-  <div class="tr"><span id="chip" class="chip">Ready</span><button id="helpBtn" class="hb" type="button">Help</button></div>
+  <h1 data-t="title">Pradakshina</h1>
+  <div class="tr"><span id="chip" class="chip">Ready</span><select id="lang" class="hb lang" data-t-aria="langAria" aria-label="Language"><option value="en">English</option><option value="gu">ગુજરાતી</option><option value="hi">हिंदी</option></select><button id="helpBtn" class="hb" type="button" data-t="help">Help</button></div>
 </header>
-<div class="modes" role="radiogroup" aria-label="Counting method">
-  <label><input type="radio" name="mode" value="gps"><span>GPS + tap</span></label>
-  <label><input type="radio" name="mode" value="tap"><span>Tap only</span></label>
-  <label><input type="radio" name="mode" value="compass"><span>Compass + tap</span></label>
+<div class="modes" role="radiogroup" aria-label="Counting method" data-t-aria="modesAria">
+  <label><input type="radio" name="mode" value="gps"><span data-t="mGps">GPS + tap</span></label>
+  <label><input type="radio" name="mode" value="tap"><span data-t="mTap">Tap only</span></label>
+  <label><input type="radio" name="mode" value="compass"><span data-t="mCmp">Compass + tap</span></label>
 </div>
-<p id="frameNote" class="banner" hidden><b>Inside the Claude app, only tapping works.</b> Claude blocks location and compass here, so GPS and Compass are greyed out. Tap only is already on: tap the mala each round. For GPS, open this page from its own web address in Safari or Chrome.</p>
+<p id="frameNote" class="banner" hidden data-t-html="frameNote"><b>Inside the Claude app, only tapping works.</b> Claude blocks location and compass here, so GPS and Compass are greyed out. Tap only is already on: tap the mala each round. For GPS, open this page from its own web address in Safari or Chrome.</p>
 
 <style>
 .mala{display:block;position:relative;width:min(100%,430px);aspect-ratio:400/420;margin:10px auto 0;padding:0;border:0;background:none;border-radius:50%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -90,18 +94,18 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .ghost{background:transparent}
 #resumeNote{margin:0 0 12px}
 </style>
-<button id="mala" class="mala" type="button" aria-label="Add one round">
+<button id="mala" class="mala" type="button" aria-label="Add one round" data-t-aria="malaAria">
   <svg id="ring" viewBox="0 0 400 420" aria-hidden="true"></svg>
-  <span class="ctr"><span id="cnt" class="num">0</span><span id="of">of 108</span><span id="pill" class="pill">First mala</span></span>
+  <span class="ctr"><span id="cnt" class="num">0</span><span id="of"></span><span id="pill" class="pill">First mala</span></span>
 </button>
 <p id="hint" class="hint">Tap the mala each time you pass your starting point.</p>
-<p id="resumeNote" class="banner" hidden><b>Counting stopped when the page reloaded.</b> Your rounds are safe. Tap Resume to carry on.</p>
+<p id="resumeNote" class="banner" hidden data-t-html="resumeNote"><b>Counting stopped when the page reloaded.</b> Your rounds are safe. Tap Resume to carry on.</p>
 <div class="acts">
-  <button id="undo" class="btn" type="button">−1 Undo</button>
+  <button id="undo" class="btn" type="button" data-t="undo">−1 Undo</button>
   <button id="run" class="btn primary" type="button">Start</button>
   <button id="end" class="btn" type="button">End &amp; save</button>
 </div>
-<button id="lockBtn" class="btn ghost wide" type="button">Lock screen while walking</button>
+<button id="lockBtn" class="btn ghost wide" type="button" data-t="lockBtn">Lock screen while walking</button>
 <style>
 .pledge{margin-top:18px;padding:12px 16px 14px;border-radius:16px;border:1.5px solid var(--lit);background:var(--card)}
 .pledge[hidden]{display:none}
@@ -130,22 +134,22 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .wide{width:100%;margin-top:12px}
 </style>
 <section id="gpsBox" class="panel" hidden>
-  <h2>Starting point</h2>
-  <div class="kv"><span>Start point</span><b id="gStart">Not set</b></div>
-  <div class="kv"><span>Distance from start</span><b id="gDist">—</b></div>
-  <div class="kv"><span>GPS accuracy</span><b id="gAcc">—</b></div>
+  <h2 data-t="gpsH2">Starting point</h2>
+  <div class="kv"><span data-t="gStartL">Start point</span><b id="gStart">Not set</b></div>
+  <div class="kv"><span data-t="gDistL">Distance from start</span><b id="gDist">—</b></div>
+  <div class="kv"><span data-t="gAccL">GPS accuracy</span><b id="gAcc">—</b></div>
   <div class="track" aria-hidden="true"><div id="gFill" class="fill"></div><i id="mIn" class="mark"></i><i id="mOut" class="mark"></i></div>
-  <div class="tl"><span>Start zone</span><span>Leave zone</span></div>
+  <div class="tl"><span data-t="zStart">Start zone</span><span data-t="zLeave">Leave zone</span></div>
   <button id="setStart" class="btn wide" type="button">Set start point here</button>
   <p id="gNote" class="note"></p>
-  <p class="note">A round counts when you go at least <b id="tOut">12</b> m from the start, come back within <b id="tIn">5</b> m, and <b id="tMin">40</b> s have passed. Inside buildings GPS often drifts 10–30 m; when accuracy shows weak, tap the mala instead.</p>
+  <p class="note" data-t-html="gExplain"></p>
 </section>
 <section id="cmpBox" class="panel" hidden>
-  <h2>Compass</h2>
-  <div class="kv"><span>This round</span><b id="cDeg">0° of 360°</b></div>
+  <h2 data-t="cmpH2">Compass</h2>
+  <div class="kv"><span data-t="cRound">This round</span><b id="cDeg">0°</b></div>
   <div class="track" aria-hidden="true"><div id="cFill" class="fill"></div></div>
   <p id="cNote" class="note">Hold the phone flat, top pointing the way you walk. Each full clockwise circle adds a round; turning to bow and back again doesn't.</p>
-  <p class="note">A round can't count sooner than <b id="cMin">40</b> s after the last one, so quick spins don't add extra rounds. Testing at home? Set “Shortest possible round” to 5 in Settings.</p>
+  <p class="note" data-t-html="cMinNote"></p>
 </section>
 
 <style>
@@ -155,11 +159,11 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .stats span{font-size:14px;color:var(--mute)}
 @media(min-width:520px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<section class="stats" aria-label="This session">
+<section class="stats" aria-label="This session" data-t-aria="statsAria">
   <div><b id="sMalas">0</b><span id="sMalasL">Malas of 108</span></div>
-  <div><b id="sTotal">0</b><span>Total rounds</span></div>
-  <div><b id="sTime">0:00</b><span>Time</span></div>
-  <div><b id="sLap">—</b><span>Average round</span></div>
+  <div><b id="sTotal">0</b><span data-t="stTotal">Total rounds</span></div>
+  <div><b id="sTime">0:00</b><span data-t="stTime">Time</span></div>
+  <div><b id="sLap">—</b><span data-t="stAvg">Average round</span></div>
 </section>
 
 <style>
@@ -182,30 +186,30 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-siz
 .hrow[hidden]{display:none}
 </style>
 <details>
-  <summary>Settings</summary>
+  <summary data-t="setSum">Settings</summary>
   <div class="set">
-    <label>Rounds per mala <input id="sTarget" type="number" inputmode="numeric" min="1" max="1008"></label>
-    <label>Tick sound each round <input id="sTick" type="checkbox" switch></label>
-    <label>Chime at each finished mala <input id="sChime" type="checkbox" switch></label>
-    <label>Press and hold to count (pocket-safe) <input id="sHold" type="checkbox" switch></label>
-    <label>Sounds even when iPhone is on silent <input id="sLoud" type="checkbox" switch></label>
-    <p class="note">iPhone doesn't let web pages vibrate on their own, so a soft tick stands in for each round. Sounds follow the silent switch unless you turn on the option above.</p>
-    <h3>My pledge</h3>
-    <label>Pledge, malas (0 = off) <input id="sPledge" type="number" inputmode="numeric" min="0" max="10000"></label>
-    <label>Already done before using this app, malas <input id="sPDone" type="number" inputmode="numeric" min="0" max="10000"></label>
-    <button id="pledgeNew" class="btn wide" type="button">Start a new pledge from today</button>
-    <h3>GPS</h3>
-    <label>Start zone radius, m <input id="sIn" type="number" inputmode="numeric" min="2" max="30"></label>
-    <label>Leave distance, m <input id="sOut" type="number" inputmode="numeric" min="4" max="100"></label>
-    <label>Shortest possible round, s <input id="sMin" type="number" inputmode="numeric" min="5" max="600"></label>
-    <label>Ignore GPS worse than, m <input id="sAcc" type="number" inputmode="numeric" min="5" max="100"></label>
+    <label><span data-t="sTargetL">Rounds per mala</span> <input id="sTarget" type="number" inputmode="numeric" min="1" max="1008"></label>
+    <label><span data-t="sTickL">Tick sound each round</span> <input id="sTick" type="checkbox" switch></label>
+    <label><span data-t="sChimeL">Chime at each finished mala</span> <input id="sChime" type="checkbox" switch></label>
+    <label><span data-t="sHoldL">Press and hold to count (pocket-safe)</span> <input id="sHold" type="checkbox" switch></label>
+    <label><span data-t="sLoudL">Sounds even when iPhone is on silent</span> <input id="sLoud" type="checkbox" switch></label>
+    <p class="note" data-t="setNote"></p>
+    <h3 data-t="plH3">My pledge</h3>
+    <label><span data-t="sPledgeL">Pledge, malas (0 = off)</span> <input id="sPledge" type="number" inputmode="numeric" min="0" max="10000"></label>
+    <label><span data-t="sPDoneL">Already done before using this app, malas</span> <input id="sPDone" type="number" inputmode="numeric" min="0" max="10000"></label>
+    <button id="pledgeNew" class="btn wide" type="button" data-t="pledgeNew">Start a new pledge from today</button>
+    <h3 data-t="gpsH3">GPS</h3>
+    <label><span data-t="sInL">Start zone radius, m</span> <input id="sIn" type="number" inputmode="numeric" min="2" max="30"></label>
+    <label><span data-t="sOutL">Leave distance, m</span> <input id="sOut" type="number" inputmode="numeric" min="4" max="100"></label>
+    <label><span data-t="sMinL">Shortest possible round, s</span> <input id="sMin" type="number" inputmode="numeric" min="5" max="600"></label>
+    <label><span data-t="sAccL">Ignore GPS worse than, m</span> <input id="sAcc" type="number" inputmode="numeric" min="5" max="100"></label>
   </div>
 </details>
 <details open>
-  <summary>History</summary>
+  <summary data-t="histSum">History</summary>
   <p id="allTime" class="note"></p>
   <ul id="hist" class="hist"></ul>
-  <div id="hrow" class="hrow" hidden><button id="cpy" class="btn" type="button">Copy history</button><button id="clr" class="btn" type="button">Clear history</button></div>
+  <div id="hrow" class="hrow" hidden><button id="cpy" class="btn" type="button" data-t="cpy">Copy history</button><button id="clr" class="btn" type="button" data-t="clr">Clear history</button></div>
 </details>
 <style>
 .fb{display:grid;gap:10px;padding:0 0 12px}
@@ -217,17 +221,17 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-siz
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 </style>
 <details id="fbBox">
-  <summary>Send feedback</summary>
+  <summary data-t="fbSum">Send feedback</summary>
   <form id="fbForm" class="fb" novalidate>
-    <label for="fbText">What worked, what didn't, or what you'd like added. Up to 200 words. Add your name or number if you'd like a reply.</label>
-    <textarea id="fbText" rows="5" maxlength="2000" placeholder="Your feedback…"></textarea>
+    <label for="fbText" data-t="fbLabel"></label>
+    <textarea id="fbText" rows="5" maxlength="2000" placeholder="Your feedback…" data-t-ph="fbPh"></textarea>
     <input class="hp" type="checkbox" id="fbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="fbrow"><span id="fbCount" class="note">0 / 200 words</span><button id="fbSend" class="btn primary" type="submit">Send</button></div>
+    <div class="fbrow"><span id="fbCount" class="note">0 / 200 words</span><button id="fbSend" class="btn primary" type="submit" data-t="fbSend">Send</button></div>
     <p id="fbMsg" class="note" role="status"></p>
-    <p class="note">Sends only your message, the counting method you're using and your phone type.</p>
+    <p class="note" data-t="fbNote"></p>
   </form>
 </details>
-<p class="credit">Created by Kuldeep Rathod</p>
+<p class="credit" data-t="credit">Created by Kuldeep Rathod</p>
 </div>
 
 <style>
@@ -247,83 +251,21 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-siz
 </style>
 <div id="ov" class="ov" role="dialog" aria-modal="true" aria-labelledby="sumH">
   <div class="card">
-    <h2 id="sumH">Session complete</h2>
-    <div id="sumM" class="num big">0</div>
-    <p id="sumMl"><b>malas of 108</b></p>
+    <h2 id="sumH" data-t="sumH">Session complete</h2>
+    <div id="sumM" class="num big"></div>
+    <p id="sumMl"></p>
     <p id="sumR"></p>
     <p id="sumT" class="note"></p>
-    <button id="sumCopy" class="btn wide" type="button">Copy summary</button>
-    <button id="sumFb" class="btn ghost wide" type="button">Send feedback</button>
-    <button id="sumOk" class="btn primary wide" type="button">Start a new session</button>
+    <button id="sumCopy" class="btn wide" type="button" data-t="sumCopy">Copy summary</button>
+    <button id="sumFb" class="btn ghost wide" type="button" data-t="sumFb">Send feedback</button>
+    <button id="sumOk" class="btn primary wide" type="button" data-t="sumOk">Start a new session</button>
   </div>
 </div>
 <div id="help" class="ov" role="dialog" aria-modal="true" aria-labelledby="helpH">
   <div class="card hcard">
-    <h2 id="helpH">How to use</h2>
-    <h3>Getting started</h3>
-    <ol>
-      <li>Pick a method at the top: GPS + tap, Tap only or Compass + tap.</li>
-      <li>Tap Start, or simply tap the mala.</li>
-      <li>Each round lights one bead. At 108 a bell rings, the count goes back to 0 and one mala is added.</li>
-      <li>Missed a round? Tap the mala. Counted one by mistake? Press −1 Undo.</li>
-      <li>When you finish, tap End &amp; save twice to see your total.</li>
-    </ol>
-    <h3>Tap only</h3>
-    <ul>
-      <li>Tap anywhere on the mala each time you pass your starting point.</li>
-      <li>Works everywhere, including inside the Claude app.</li>
-      <li>Two taps within one second count as one.</li>
-      <li>Phone in your pocket? Turn on “Press and hold to count” in Settings so a brush doesn't add a round.</li>
-    </ul>
-    <h3>GPS + tap</h3>
-    <ul>
-      <li>Works only when this page is opened from its own web address in Safari or Chrome, not inside the Claude app.</li>
-      <li>Stand at your starting point and tap Start. If no start point is saved, or you're more than 100 m from the saved one (a different temple), the app takes a new start point right there. Stay still for about 5 seconds.</li>
-      <li>To correct it, stand at the start and tap “Reset start point here”.</li>
-      <li>Tap Start and walk. By default, a round counts when you go 12 m away, come back within 5 m of the start, and at least 40 seconds have passed.</li>
-      <li>Watch GPS accuracy. Good or fair is fine; weak means GPS is guessing, so tap the mala instead.</li>
-      <li>Distances and the shortest round time can be changed in Settings.</li>
-    </ul>
-    <h3>Compass + tap</h3>
-    <ul>
-      <li>Also needs the page opened outside the Claude app.</li>
-      <li>On iPhone, tap Allow when asked for motion access.</li>
-      <li>Hold the phone flat in your hand, top pointing the way you walk.</li>
-      <li>Each full clockwise circle counts one round. Turning to bow and back doesn't count.</li>
-      <li>Keep the phone away from metal railings and speakers, which can confuse the compass.</li>
-    </ul>
-    <h3>My pledge</h3>
-    <ul>
-      <li>In Settings, enter your pledge, for example 11 malas. If you did some before using this app, enter them under “Already done”.</li>
-      <li>A bar under the mala shows how far you've come across all your sessions, and a bell and message mark the day it's complete.</li>
-      <li>Deleting a session in History takes its rounds off. “Start a new pledge from today” begins counting again from zero.</li>
-    </ul>
-    <h3>For every method</h3>
-    <ul>
-      <li>Keep the screen on and the page open. If the phone locks, GPS and compass stop counting.</li>
-      <li>iPhone plays a soft tick each round and Android vibrates. On iPhone the sounds follow the silent switch, so a phone on silent stays quiet in the mandir; turn on “Sounds even when iPhone is on silent” in Settings if you want them anyway.</li>
-      <li>End &amp; save with no rounds simply resets; nothing is added to History.</li>
-      <li>In History, tap × next to a session and then Delete? to remove it, for example a test run.</li>
-      <li>Your count is saved on this phone, and History keeps every finished session.</li>
-      <li>Lock screen while walking turns the screen black so pocket touches do nothing. Press and hold the number to add a round; hold Unlock for one second to come back.</li>
-      <li>Add to Home Screen (Share › Add to Home Screen). It opens full screen, works without internet after you've opened it once online, and keeps your history safer: Safari can clear a website's saved data if you don't open it for a while.</li>
-      <li>A full 108 at one minute a round takes almost two hours with the screen on. Start with a good charge; the black lock screen saves battery.</li>
-      <li>Copy summary (after End &amp; save) or Copy history lets you paste your rounds into Notes or WhatsApp.</li>
-      <li>Ideas or problems? Use Send feedback at the bottom of the main page (up to 200 words).</li>
-      <li>Privacy: visits are counted anonymously (GoatCounter, no cookies), along with general events such as “mala completed”. Your rounds and GPS location stay on your phone.</li>
-    </ul>
-    <h3>If the phone locks or you get a call</h3>
-    <ul>
-      <li>Counting pauses while the screen is locked, a call is on screen or you switch to another app. It picks up again when you come back to this page.</li>
-      <li>GPS: the round still counts if you were already more than 12 m (the leave distance) from the start when it paused, and you open the counter again before you pass the start.</li>
-      <li>GPS misses the round if the pause began while you were still close to the start, if you open the counter only after walking past the start, or if several rounds go by while paused (only one counts).</li>
-      <li>Compass: turns made while paused aren't counted.</li>
-      <li>After a call, open the counter before you reach the start, check the number, and tap the mala once for each round it missed.</li>
-      <li>If the tick sound stops after a call, tap the screen once to bring it back.</li>
-      <li>To avoid pauses, set Settings › Display &amp; Brightness › Auto-Lock to Never during your pradakshina, and lower the brightness to save battery.</li>
-    </ul>
-    <button id="helpOk" class="btn primary wide" type="button">Close</button>
-    <p class="credit">Created by Kuldeep Rathod</p>
+    <div id="helpBody"></div>
+    <button id="helpOk" class="btn primary wide" type="button" data-t="close">Close</button>
+    <p class="credit" data-t="credit">Created by Kuldeep Rathod</p>
   </div>
 </div>
 
@@ -341,14 +283,14 @@ summary{min-height:48px;display:flex;align-items:center;font-weight:700;font-siz
 .lk-open i{position:absolute;inset:0 auto 0 0;width:0;background:#7a3a10}
 .lk-open.opening i{width:100%;transition:width 1s linear}
 .lk-open span{position:relative}
-.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:30;transform:translate(-50%,-160%);padding:10px 20px;border-radius:999px;background:var(--sf);color:#fff;font-weight:700;white-space:nowrap;box-shadow:0 8px 24px rgba(60,20,0,.3);transition:transform .35s ease}
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:30;transform:translate(-50%,-160%);padding:10px 20px;border-radius:22px;background:var(--sf);color:#fff;font-weight:700;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35;box-shadow:0 8px 24px rgba(60,20,0,.3);transition:transform .35s ease}
 .toast.show{transform:translate(-50%,0)}
 </style>
-<div id="lock" class="lock" hidden role="dialog" aria-modal="true" aria-label="Locked counter">
-  <div class="lk-top"><span id="lkMode">GPS + tap</span><span id="lkTime">0:00</span></div>
-  <div id="lkHold" class="lk-count" role="button" aria-label="Press and hold to add a round"><span id="lkCnt" class="num">0</span><span id="lkOf">of 108</span><span id="lkMala">First mala</span><span id="lkPledge"></span></div>
-  <p class="lk-hint">Screen locked, so touches do nothing. Press and hold the number to add a round.</p>
-  <button id="lkOpen" class="lk-open" type="button"><i></i><span>Hold to unlock</span></button>
+<div id="lock" class="lock" hidden role="dialog" aria-modal="true" aria-label="Locked counter" data-t-aria="lockAria">
+  <div class="lk-top"><span id="lkMode">GPS + tap</span><span id="lkTime"></span></div>
+  <div id="lkHold" class="lk-count" role="button" aria-label="Press and hold to add a round" data-t-aria="lkAria"><span id="lkCnt" class="num"></span><span id="lkOf"></span><span id="lkMala">First mala</span><span id="lkPledge"></span></div>
+  <p class="lk-hint" data-t="lkHint">Screen locked, so touches do nothing. Press and hold the number to add a round.</p>
+  <button id="lkOpen" class="lk-open" type="button"><i></i><span data-t="lkOpen">Hold to unlock</span></button>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -358,7 +300,7 @@ const $=id=>document.getElementById(id);
 const KEY='pradakshina.v1',N=108,CX=200,CY=196,R=170,GAP=7;
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const canVib=typeof navigator.vibrate==='function';
-const D={target:108,total:0,laps:[],elapsed:0,runAt:0,running:false,mode:'gps',start:null,pledgeFrom:0,set:{inR:5,outR:12,minLap:40,maxAcc:20,tick:!canVib,chime:true,hold:false,loud:false,pledge:0,pledgeDone:0},hist:[]};
+const D={lang:'',target:108,total:0,laps:[],elapsed:0,runAt:0,running:false,mode:'gps',start:null,pledgeFrom:0,set:{inR:5,outR:12,minLap:40,maxAcc:20,tick:!canVib,chime:true,hold:false,loud:false,pledge:0,pledgeDone:0},hist:[]};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&typeof v==='object')return{...D,...v,set:{...D.set,...(v.set||{})}}}catch(e){}return JSON.parse(JSON.stringify(D))};
 const S=load();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -368,6 +310,425 @@ if(!Array.isArray(S.hist))S.hist=[];
 if(inFrame&&S.mode!=='tap')S.mode='tap';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(v,d=0)=>Number.isFinite(+v)?+v:d;
+/* translations: English, Gujarati, Hindi. Strings use {name} slots; functions handle plurals. */
+const L={
+en:{
+title:'Pradakshina',help:'Help',langAria:'Language',modesAria:'Counting method',
+mGps:'GPS + tap',mTap:'Tap only',mCmp:'Compass + tap',
+frameNote:'<b>Inside the Claude app, only tapping works.</b> Claude blocks location and compass here, so GPS and Compass are greyed out. Tap only is already on: tap the mala each round. For GPS, open this page from its own web address in Safari or Chrome.',
+malaAria:'Add one round',of:'of {t}',firstMala:'First mala',
+malasDone:v=>`${v.m} mala${v.m>1?'s':''} complete`,
+hintTap:'Tap the mala each time you pass your starting point.',
+hintHold:'Press and hold the mala for half a second to add a round.',
+hintKeep:' Keep the screen on and Safari open, or counting pauses.',
+resumeNote:'<b>Counting stopped when the page reloaded.</b> Your rounds are safe. Tap Resume to carry on.',
+undo:'−1 Undo',start:'Start',pause:'Pause',resume:'Resume',end:'End & save',confirm:'Tap to confirm',
+lockBtn:'Lock screen while walking',
+chipReady:'Ready',chipCount:'Counting',chipScreen:'Counting · screen on',chipPaused:'Paused',
+plLine:v=>`Pledge: ${v.m} of ${v.p} mala${v.p>1?'s':''}${v.c?` + ${v.c} round${v.c>1?'s':''}`:''}`,
+plLeft:v=>[v.lm?`${v.lm} mala${v.lm>1?'s':''}`:'',v.lc?`${v.lc} round${v.lc>1?'s':''}`:''].filter(Boolean).join(' + ')+' to go',
+plDone:v=>`Pledge of ${v.p} mala${v.p>1?'s':''} complete`,plAll:'{r} rounds in all',
+lkPl:'Pledge: {m} of {p}',lkPlDone:'Pledge complete',
+gpsH2:'Starting point',gStartL:'Start point',gDistL:'Distance from start',gAccL:'GPS accuracy',zStart:'Start zone',zLeave:'Leave zone',
+gNotSet:'Not set',gReading:'Reading {n}/5…',gSavedV:'Saved (±{a} m)',gSet:'Set start point here',gReset:'Reset start point here',
+good:'good',fair:'fair',weak:'weak',accV:'±{a} m · {q}',
+atStart:'at start',farSide:'far side',returning:'returning',leaving:'leaving',distV:'{d} m · {s}',
+gNoGeo:'This browser has no GPS access. Tapping still works.',
+gRefused:'Location was refused. Allow it in iPhone Settings › Privacy › Location Services › Safari Websites, then reload. Tapping still works.',
+gNoFix:'No GPS fix yet. Indoors this can take a minute; tap the mala meanwhile.',
+gStand:'Stand at your starting point and tap “Set start point here”.',
+gStandOr:'Stand at your starting point and tap “Set start point here”, or just tap Start there.',
+gTaking:'Taking your start point here. Stand still for a few seconds…',
+gStill:'Stand still at the start for a few seconds…',
+gWeak:'GPS is too weak here (±{a} m). Tap the mala when you pass the start.',
+gSavedMsg:'Start point saved. Begin walking.',
+gExplain:'A round counts when you go at least <b id="tOut">12</b> m from the start, come back within <b id="tIn">5</b> m, and <b id="tMin">40</b> s have passed. Inside buildings GPS often drifts 10–30 m; when accuracy shows weak, tap the mala instead.',
+cmpH2:'Compass',cRound:'This round',cDeg:'{p}° of 360°',cFull:'Full circle · counts in {w} s',
+cDefault:'Hold the phone flat, top pointing the way you walk. Each full clockwise circle adds a round; turning to bow and back again doesn’t.',
+cCalib:'The compass needs calibrating: move the phone in a figure-8 a few times, away from metal.',
+cRefused:'Motion access was refused. Tapping still works.',
+cAllow:'Tap Start or Resume to allow compass access.',
+cNoAccess:'This browser has no compass access. Tapping still works.',
+cMinNote:'A round can’t count sooner than <b id="cMin">40</b> s after the last one, so quick spins don’t add extra rounds. Testing at home? Set “Shortest possible round” to 5 in Settings.',
+statsAria:'This session',malasOf:'Malas of {t}',stTotal:'Total rounds',stTime:'Time',stAvg:'Average round',
+setSum:'Settings',sTargetL:'Rounds per mala',sTickL:'Tick sound each round',sChimeL:'Chime at each finished mala',
+sHoldL:'Press and hold to count (pocket-safe)',sLoudL:'Sounds even when iPhone is on silent',
+setNote:'iPhone doesn’t let web pages vibrate on their own, so a soft tick stands in for each round. Sounds follow the silent switch unless you turn on the option above.',
+plH3:'My pledge',sPledgeL:'Pledge, malas (0 = off)',sPDoneL:'Already done before using this app, malas',
+pledgeNew:'Start a new pledge from today',pledgeConfirm:'Tap again to start from zero',
+gpsH3:'GPS',sInL:'Start zone radius, m',sOutL:'Leave distance, m',sMinL:'Shortest possible round, s',sAccL:'Ignore GPS worse than, m',
+histSum:'History',allTime:v=>`All time: ${v.m} mala${v.m===1?'':'s'} across ${v.n} session${v.n===1?'':'s'}`,
+histEmpty:'Finished sessions appear here.',histRounds:'{n} rounds',
+delAria:'Delete this session',delConfirm:'Delete?',delConfirmAria:'Confirm delete',
+cpy:'Copy history',clr:'Clear history',clrConfirm:'Tap again to clear all history',
+fbSum:'Send feedback',fbLabel:'What worked, what didn’t, or what you’d like added. Up to 200 words. Add your name or number if you’d like a reply.',
+fbPh:'Your feedback…',fbSend:'Send',words:'{w} / {max} words',
+fbNote:'Sends only your message, the counting method you’re using and your phone type.',
+fbEmpty:'Please write something first.',fbShorten:'Please shorten it to {max} words.',
+fbFrame:'Feedback can only be sent from the app’s own web address, not inside the Claude viewer.',
+fbNotSet:'Feedback isn’t set up yet.',
+fbOffline:'No internet right now. Your message is kept here; tap Send again when you’re online.',
+fbSending:'Sending…',fbFail:'Couldn’t send right now. Please try again later; your message is kept here.',
+fbFailNet:'Couldn’t send. Check your internet and try again; your message is kept here.',
+credit:'Created by Kuldeep Rathod',
+sumH:'Session complete',sumMl:v=>`${v.m===1?'mala':'malas'} of ${v.t}`,
+sumR:v=>`+ ${v.c} more round${v.c>1?'s':''}`,sumNone:'No extra rounds',
+sumT:v=>`${v.total} pradakshina in all · ${v.time}${v.avg?` · ${v.avg} per round`:''}`,
+sumCopy:'Copy summary',sumFb:'Send feedback',sumOk:'Start a new session',copied:'Copied',copyFail:'Couldn’t copy',
+tMala:'Mala {n} complete',tPledge:v=>`Your pledge of ${v.p} mala${v.p>1?'s':''} is complete`,
+tPocket:'Pocket-safe is on: press and hold',tHoldAdd:'Press and hold to add a round',
+tNoRounds:'No rounds yet, so nothing was saved',tNewPledge:'New pledge started',tThanks:'Thanks for sharing!',
+copyTitle:'Pradakshina',histTitle:'Pradakshina history',
+line:v=>`${v.date}: ${v.m} mala${v.m===1?'':'s'} of ${v.t}${v.c?` + ${v.c}`:''} = ${v.tot} pradakshina, ${v.time}`,
+perRound:', {avg} per round',
+lockAria:'Locked counter',lkAria:'Press and hold to add a round',
+lkHint:'Screen locked, so touches do nothing. Press and hold the number to add a round.',
+lkOpen:'Hold to unlock',paused:' · paused',close:'Close',
+helpHTML:`<h2 id="helpH">How to use</h2>
+<h3>Getting started</h3>
+<ol>
+<li>Pick a method at the top: GPS + tap, Tap only or Compass + tap.</li>
+<li>Tap Start, or simply tap the mala.</li>
+<li>Each round lights one bead. At 108 a bell rings, the count goes back to 0 and one mala is added.</li>
+<li>Missed a round? Tap the mala. Counted one by mistake? Press −1 Undo.</li>
+<li>When you finish, tap End &amp; save twice to see your total.</li>
+</ol>
+<h3>Tap only</h3>
+<ul>
+<li>Tap anywhere on the mala each time you pass your starting point.</li>
+<li>Works everywhere, including inside the Claude app.</li>
+<li>Two taps within one second count as one.</li>
+<li>Phone in your pocket? Turn on “Press and hold to count” in Settings so a brush doesn’t add a round.</li>
+</ul>
+<h3>GPS + tap</h3>
+<ul>
+<li>Works only when this page is opened from its own web address in Safari or Chrome, not inside the Claude app.</li>
+<li>Stand at your starting point and tap Start. If no start point is saved, or you’re more than 100 m from the saved one (a different temple), the app takes a new start point right there. Stay still for about 5 seconds.</li>
+<li>To correct it, stand at the start and tap “Reset start point here”.</li>
+<li>Tap Start and walk. By default, a round counts when you go 12 m away, come back within 5 m of the start, and at least 40 seconds have passed.</li>
+<li>Watch GPS accuracy. Good or fair is fine; weak means GPS is guessing, so tap the mala instead.</li>
+<li>Distances and the shortest round time can be changed in Settings.</li>
+</ul>
+<h3>Compass + tap</h3>
+<ul>
+<li>Also needs the page opened outside the Claude app.</li>
+<li>On iPhone, tap Allow when asked for motion access.</li>
+<li>Hold the phone flat in your hand, top pointing the way you walk.</li>
+<li>Each full clockwise circle counts one round. Turning to bow and back doesn’t count.</li>
+<li>Keep the phone away from metal railings and speakers, which can confuse the compass.</li>
+</ul>
+<h3>My pledge</h3>
+<ul>
+<li>In Settings, enter your pledge, for example 11 malas. If you did some before using this app, enter them under “Already done”.</li>
+<li>A bar under the mala shows how far you’ve come across all your sessions, and a bell and message mark the day it’s complete.</li>
+<li>Deleting a session in History takes its rounds off. “Start a new pledge from today” begins counting again from zero.</li>
+</ul>
+<h3>For every method</h3>
+<ul>
+<li>Keep the screen on and the page open. If the phone locks, GPS and compass stop counting.</li>
+<li>iPhone plays a soft tick each round and Android vibrates. On iPhone the sounds follow the silent switch, so a phone on silent stays quiet in the mandir; turn on “Sounds even when iPhone is on silent” in Settings if you want them anyway.</li>
+<li>End &amp; save with no rounds simply resets; nothing is added to History.</li>
+<li>In History, tap × next to a session and then Delete? to remove it, for example a test run.</li>
+<li>Your count is saved on this phone, and History keeps every finished session.</li>
+<li>Lock screen while walking turns the screen black so pocket touches do nothing. Press and hold the number to add a round; hold Unlock for one second to come back.</li>
+<li>Add to Home Screen (Share › Add to Home Screen). It opens full screen, works without internet after you’ve opened it once online, and keeps your history safer: Safari can clear a website’s saved data if you don’t open it for a while.</li>
+<li>A full 108 at one minute a round takes almost two hours with the screen on. Start with a good charge; the black lock screen saves battery.</li>
+<li>Copy summary (after End &amp; save) or Copy history lets you paste your rounds into Notes or WhatsApp.</li>
+<li>Ideas or problems? Use Send feedback at the bottom of the main page (up to 200 words).</li>
+<li>Privacy: visits are counted anonymously (GoatCounter, no cookies), along with general events such as “mala completed”. Your rounds and GPS location stay on your phone.</li>
+<li>Language: choose English, ગુજરાતી or हिंदी at the top of the page.</li>
+</ul>
+<h3>If the phone locks or you get a call</h3>
+<ul>
+<li>Counting pauses while the screen is locked, a call is on screen or you switch to another app. It picks up again when you come back to this page.</li>
+<li>GPS: the round still counts if you were already more than 12 m (the leave distance) from the start when it paused, and you open the counter again before you pass the start.</li>
+<li>GPS misses the round if the pause began while you were still close to the start, if you open the counter only after walking past the start, or if several rounds go by while paused (only one counts).</li>
+<li>Compass: turns made while paused aren’t counted.</li>
+<li>After a call, open the counter before you reach the start, check the number, and tap the mala once for each round it missed.</li>
+<li>If the tick sound stops after a call, tap the screen once to bring it back.</li>
+<li>To avoid pauses, set Settings › Display &amp; Brightness › Auto-Lock to Never during your pradakshina, and lower the brightness to save battery.</li>
+</ul>`
+},
+gu:{
+title:'પ્રદક્ષિણા',help:'મદદ',langAria:'ભાષા',modesAria:'ગણવાની રીત',
+mGps:'GPS + ટૅપ',mTap:'માત્ર ટૅપ',mCmp:'કંપાસ + ટૅપ',
+frameNote:'<b>Claude ઍપની અંદર માત્ર ટૅપ જ ચાલે છે.</b> અહીં Claude લોકેશન અને કંપાસ બંધ રાખે છે, એટલે GPS અને કંપાસ ઝાંખા દેખાય છે. “માત્ર ટૅપ” ચાલુ જ છે: દરેક પ્રદક્ષિણાએ માળા પર ટૅપ કરો. GPS માટે આ પેજ તેના પોતાના વેબ સરનામેથી Safari અથવા Chrome માં ખોલો.',
+malaAria:'એક પ્રદક્ષિણા ઉમેરો',of:'{t} માંથી',firstMala:'પહેલી માળા',
+malasDone:v=>`${v.m} માળા પૂર્ણ`,
+hintTap:'દર વખતે શરૂઆતના સ્થાનેથી પસાર થાઓ ત્યારે માળા પર ટૅપ કરો.',
+hintHold:'પ્રદક્ષિણા ઉમેરવા માળાને અડધી સેકન્ડ દબાવી રાખો.',
+hintKeep:' સ્ક્રીન ચાલુ અને Safari ખુલ્લું રાખો, નહીંતર ગણતરી અટકી જશે.',
+resumeNote:'<b>પેજ ફરી લોડ થતાં ગણતરી અટકી ગઈ.</b> તમારી પ્રદક્ષિણા સચવાયેલી છે. આગળ વધવા “ફરી શરૂ કરો” દબાવો.',
+undo:'−1 પાછું લો',start:'શરૂ કરો',pause:'થોભો',resume:'ફરી શરૂ કરો',end:'સમાપ્ત કરો',confirm:'ફરી દબાવો',
+lockBtn:'ચાલતી વખતે સ્ક્રીન લૉક કરો',
+chipReady:'તૈયાર',chipCount:'ગણતરી ચાલુ',chipScreen:'ગણતરી ચાલુ · સ્ક્રીન ચાલુ',chipPaused:'થોભાવેલ',
+plLine:v=>`સંકલ્પ: ${v.p} માંથી ${v.m} માળા${v.c?` + ${v.c} પ્રદક્ષિણા`:''}`,
+plLeft:v=>'હજી '+[v.lm?`${v.lm} માળા`:'',v.lc?`${v.lc} પ્રદક્ષિણા`:''].filter(Boolean).join(' + ')+' બાકી',
+plDone:v=>`${v.p} માળાનો સંકલ્પ પૂર્ણ`,plAll:'કુલ {r} પ્રદક્ષિણા',
+lkPl:'સંકલ્પ: {p} માંથી {m}',lkPlDone:'સંકલ્પ પૂર્ણ',
+gpsH2:'શરૂઆતનું સ્થાન',gStartL:'શરૂઆતનું બિંદુ',gDistL:'શરૂઆતથી અંતર',gAccL:'GPS ચોકસાઈ',zStart:'શરૂઆતનો વિસ્તાર',zLeave:'દૂર જવાની હદ',
+gNotSet:'નક્કી નથી',gReading:'માપી રહ્યું છે {n}/5…',gSavedV:'સચવાયું (±{a} મી)',gSet:'અહીં શરૂઆતનું બિંદુ નક્કી કરો',gReset:'અહીં શરૂઆતનું બિંદુ ફરી નક્કી કરો',
+good:'સારી',fair:'ઠીક',weak:'નબળી',accV:'±{a} મી · {q}',
+atStart:'શરૂઆત પર',farSide:'સામેની બાજુ',returning:'પાછા આવી રહ્યા છો',leaving:'દૂર જઈ રહ્યા છો',distV:'{d} મી · {s}',
+gNoGeo:'આ બ્રાઉઝરમાં GPS ઉપલબ્ધ નથી. ટૅપથી ગણતરી ચાલુ રહેશે.',
+gRefused:'લોકેશનની મંજૂરી ન મળી. iPhone Settings › Privacy › Location Services › Safari Websites માં મંજૂરી આપો, પછી પેજ ફરી ખોલો. ટૅપથી ગણતરી ચાલુ રહેશે.',
+gNoFix:'હજી GPS સિગ્નલ મળ્યું નથી. અંદર તેમાં એકાદ મિનિટ લાગી શકે; ત્યાં સુધી માળા પર ટૅપ કરો.',
+gStand:'શરૂઆતના સ્થાને ઊભા રહો અને “અહીં શરૂઆતનું બિંદુ નક્કી કરો” દબાવો.',
+gStandOr:'શરૂઆતના સ્થાને ઊભા રહો અને “અહીં શરૂઆતનું બિંદુ નક્કી કરો” દબાવો, અથવા ત્યાં જ “શરૂ કરો” દબાવો.',
+gTaking:'અહીં તમારું શરૂઆતનું બિંદુ લેવાઈ રહ્યું છે. થોડી સેકન્ડ સ્થિર ઊભા રહો…',
+gStill:'શરૂઆતના સ્થાને થોડી સેકન્ડ સ્થિર ઊભા રહો…',
+gWeak:'અહીં GPS ખૂબ નબળું છે (±{a} મી). શરૂઆત પરથી પસાર થાઓ ત્યારે માળા પર ટૅપ કરો.',
+gSavedMsg:'શરૂઆતનું બિંદુ સચવાયું. હવે ચાલવાનું શરૂ કરો.',
+gExplain:'શરૂઆતથી ઓછામાં ઓછા <b id="tOut">12</b> મીટર દૂર જઈને <b id="tIn">5</b> મીટરની અંદર પાછા આવો અને <b id="tMin">40</b> સેકન્ડ થઈ ગઈ હોય ત્યારે એક પ્રદક્ષિણા ગણાય છે. ઇમારતની અંદર GPS ઘણી વાર 10–30 મીટર આઘુંપાછું થાય છે; ચોકસાઈ “નબળી” બતાવે ત્યારે માળા પર ટૅપ કરો.',
+cmpH2:'કંપાસ',cRound:'આ પ્રદક્ષિણા',cDeg:'360° માંથી {p}°',cFull:'પૂરું વર્તુળ · {w} સેકન્ડમાં ગણાશે',
+cDefault:'ફોનને સપાટ પકડો, ઉપરનો ભાગ ચાલવાની દિશામાં રાખો. ઘડિયાળની દિશામાં દરેક પૂરું વર્તુળ એક પ્રદક્ષિણા ઉમેરે છે; પ્રણામ કરવા વળીને પાછા ફરો તો ગણાતું નથી.',
+cCalib:'કંપાસને સરખો કરવાની જરૂર છે: ધાતુથી દૂર રહીને ફોનને થોડી વાર 8 ના આકારમાં ફેરવો.',
+cRefused:'મોશન ઍક્સેસની મંજૂરી ન મળી. ટૅપથી ગણતરી ચાલુ રહેશે.',
+cAllow:'કંપાસની મંજૂરી આપવા “શરૂ કરો” અથવા “ફરી શરૂ કરો” દબાવો.',
+cNoAccess:'આ બ્રાઉઝરમાં કંપાસ ઉપલબ્ધ નથી. ટૅપથી ગણતરી ચાલુ રહેશે.',
+cMinNote:'છેલ્લી પ્રદક્ષિણા પછી <b id="cMin">40</b> સેકન્ડ પહેલાં બીજી પ્રદક્ષિણા ગણાતી નથી, એટલે ઝડપથી ફરવાથી વધારાની પ્રદક્ષિણા ઉમેરાતી નથી. ઘરે ચકાસો છો? સેટિંગ્સમાં “સૌથી ટૂંકી પ્રદક્ષિણા” 5 કરો.',
+statsAria:'આ સત્ર',malasOf:'{t} ની માળા',stTotal:'કુલ પ્રદક્ષિણા',stTime:'સમય',stAvg:'પ્રદક્ષિણા દીઠ સરેરાશ',
+setSum:'સેટિંગ્સ',sTargetL:'એક માળામાં પ્રદક્ષિણા',sTickL:'દરેક પ્રદક્ષિણાએ ટિક અવાજ',sChimeL:'માળા પૂરી થાય ત્યારે ઘંટડી',
+sHoldL:'ગણવા માટે દબાવી રાખો (ખિસ્સામાં સલામત)',sLoudL:'iPhone સાઇલન્ટ પર હોય ત્યારે પણ અવાજ',
+setNote:'iPhone વેબ પેજને જાતે વાઇબ્રેટ કરવા દેતું નથી, એટલે દરેક પ્રદક્ષિણાએ ધીમો ટિક અવાજ આવે છે. ઉપરનો વિકલ્પ ચાલુ ન કરો ત્યાં સુધી અવાજ સાઇલન્ટ સ્વિચ પ્રમાણે ચાલે છે.',
+plH3:'મારો સંકલ્પ',sPledgeL:'સંકલ્પ, માળા (0 = બંધ)',sPDoneL:'આ ઍપ પહેલાં કરેલી માળા',
+pledgeNew:'આજથી નવો સંકલ્પ શરૂ કરો',pledgeConfirm:'શૂન્યથી શરૂ કરવા ફરી દબાવો',
+gpsH3:'GPS',sInL:'શરૂઆતના વિસ્તારની ત્રિજ્યા, મીટર',sOutL:'દૂર જવાનું અંતર, મીટર',sMinL:'સૌથી ટૂંકી પ્રદક્ષિણા, સેકન્ડ',sAccL:'GPS ભૂલ આનાથી વધુ હોય તો અવગણો, મીટર',
+histSum:'ઇતિહાસ',allTime:v=>`અત્યાર સુધી: ${v.n} સત્રમાં ${v.m} માળા`,
+histEmpty:'પૂરાં થયેલાં સત્ર અહીં દેખાશે.',histRounds:'{n} પ્રદક્ષિણા',
+delAria:'આ સત્ર કાઢી નાખો',delConfirm:'કાઢવું?',delConfirmAria:'કાઢી નાખવાની ખાતરી કરો',
+cpy:'ઇતિહાસ કૉપી કરો',clr:'ઇતિહાસ સાફ કરો',clrConfirm:'બધો ઇતિહાસ સાફ કરવા ફરી દબાવો',
+fbSum:'પ્રતિભાવ મોકલો',fbLabel:'શું સારું ચાલ્યું, શું ન ચાલ્યું, અથવા શું ઉમેરવું ગમશે તે લખો. વધુમાં વધુ 200 શબ્દો. જવાબ જોઈતો હોય તો તમારું નામ કે નંબર લખો.',
+fbPh:'તમારો પ્રતિભાવ…',fbSend:'મોકલો',words:'{w} / {max} શબ્દો',
+fbNote:'માત્ર તમારો સંદેશ, ગણવાની રીત અને ફોનનો પ્રકાર મોકલાય છે.',
+fbEmpty:'પહેલાં કંઈક લખો.',fbShorten:'કૃપા કરી {max} શબ્દોમાં ટૂંકું કરો.',
+fbFrame:'પ્રતિભાવ ફક્ત ઍપના પોતાના વેબ સરનામેથી મોકલી શકાય છે, Claude ની અંદરથી નહીં.',
+fbNotSet:'પ્રતિભાવ હજી ગોઠવાયો નથી.',
+fbOffline:'અત્યારે ઇન્ટરનેટ નથી. તમારો સંદેશ અહીં સચવાયેલો છે; ઇન્ટરનેટ મળે ત્યારે ફરી “મોકલો” દબાવો.',
+fbSending:'મોકલાઈ રહ્યું છે…',fbFail:'અત્યારે મોકલી શકાયું નહીં. થોડી વાર પછી ફરી પ્રયાસ કરો; તમારો સંદેશ અહીં સચવાયેલો છે.',
+fbFailNet:'મોકલી શકાયું નહીં. ઇન્ટરનેટ તપાસીને ફરી પ્રયાસ કરો; તમારો સંદેશ અહીં સચવાયેલો છે.',
+credit:'રચના: કુલદીપ રાઠોડ',
+sumH:'સત્ર પૂર્ણ',sumMl:v=>`${v.t} ની માળા`,
+sumR:v=>`+ ${v.c} વધુ પ્રદક્ષિણા`,sumNone:'વધારાની પ્રદક્ષિણા નથી',
+sumT:v=>`કુલ ${v.total} પ્રદક્ષિણા · ${v.time}${v.avg?` · પ્રદક્ષિણા દીઠ ${v.avg}`:''}`,
+sumCopy:'સારાંશ કૉપી કરો',sumFb:'પ્રતિભાવ મોકલો',sumOk:'નવું સત્ર શરૂ કરો',copied:'કૉપી થયું',copyFail:'કૉપી ન થયું',
+tMala:'{n} માળા પૂર્ણ',tPledge:v=>`તમારો ${v.p} માળાનો સંકલ્પ પૂર્ણ થયો`,
+tPocket:'ખિસ્સા-સલામત ચાલુ છે: દબાવી રાખો',tHoldAdd:'પ્રદક્ષિણા ઉમેરવા દબાવી રાખો',
+tNoRounds:'હજી કોઈ પ્રદક્ષિણા નથી, એટલે કંઈ સચવાયું નથી',tNewPledge:'નવો સંકલ્પ શરૂ થયો',tThanks:'પ્રતિભાવ આપવા બદલ આભાર!',
+copyTitle:'પ્રદક્ષિણા',histTitle:'પ્રદક્ષિણા ઇતિહાસ',
+line:v=>`${v.date}: ${v.t} ની ${v.m} માળા${v.c?` + ${v.c}`:''} = ${v.tot} પ્રદક્ષિણા, ${v.time}`,
+perRound:', પ્રદક્ષિણા દીઠ {avg}',
+lockAria:'લૉક કરેલું કાઉન્ટર',lkAria:'પ્રદક્ષિણા ઉમેરવા દબાવી રાખો',
+lkHint:'સ્ક્રીન લૉક છે, એટલે અડકવાથી કંઈ થશે નહીં. પ્રદક્ષિણા ઉમેરવા આંકડાને દબાવી રાખો.',
+lkOpen:'અનલૉક કરવા દબાવી રાખો',paused:' · થોભાવેલ',close:'બંધ કરો',
+helpHTML:`<h2 id="helpH">ઉપયોગ કેવી રીતે કરવો</h2>
+<h3>શરૂઆત</h3>
+<ol>
+<li>ઉપરથી ગણવાની રીત પસંદ કરો: GPS + ટૅપ, માત્ર ટૅપ અથવા કંપાસ + ટૅપ.</li>
+<li>“શરૂ કરો” દબાવો, અથવા સીધું માળા પર ટૅપ કરો.</li>
+<li>દરેક પ્રદક્ષિણાએ એક મણકો રંગાઈ જાય છે. 108 થાય ત્યારે ઘંટડી વાગે છે, ગણતરી ફરી 0 થી શરૂ થાય છે અને એક માળા ઉમેરાય છે.</li>
+<li>કોઈ પ્રદક્ષિણા ગણવાની રહી ગઈ? માળા પર ટૅપ કરો. ભૂલથી ગણાઈ ગઈ? “−1 પાછું લો” દબાવો.</li>
+<li>પૂરું થાય ત્યારે કુલ જોવા “સમાપ્ત કરો” બે વાર દબાવો.</li>
+</ol>
+<h3>માત્ર ટૅપ</h3>
+<ul>
+<li>દર વખતે શરૂઆતના સ્થાનેથી પસાર થાઓ ત્યારે માળા પર ગમે ત્યાં ટૅપ કરો.</li>
+<li>આ દરેક જગ્યાએ ચાલે છે, Claude ઍપની અંદર પણ.</li>
+<li>એક સેકન્ડની અંદર કરેલા બે ટૅપ એક જ ગણાય છે.</li>
+<li>ફોન ખિસ્સામાં છે? સેટિંગ્સમાં “ગણવા માટે દબાવી રાખો” ચાલુ કરો, જેથી અજાણતાં અડકી જવાથી પ્રદક્ષિણા ન ઉમેરાય.</li>
+</ul>
+<h3>GPS + ટૅપ</h3>
+<ul>
+<li>આ પેજ Safari અથવા Chrome માં તેના પોતાના વેબ સરનામેથી ખોલ્યું હોય ત્યારે જ ચાલે છે, Claude ઍપની અંદર નહીં.</li>
+<li>શરૂઆતના સ્થાને ઊભા રહીને “શરૂ કરો” દબાવો. જો કોઈ શરૂઆતનું બિંદુ સચવાયેલું ન હોય, અથવા તમે સચવાયેલા બિંદુથી 100 મીટરથી વધુ દૂર હો (બીજું મંદિર), તો ઍપ ત્યાં જ નવું શરૂઆતનું બિંદુ લે છે. લગભગ 5 સેકન્ડ સ્થિર ઊભા રહો.</li>
+<li>તેને સુધારવા શરૂઆતના સ્થાને ઊભા રહીને “અહીં શરૂઆતનું બિંદુ ફરી નક્કી કરો” દબાવો.</li>
+<li>“શરૂ કરો” દબાવીને ચાલો. સામાન્ય રીતે, તમે 12 મીટર દૂર જઈને શરૂઆતથી 5 મીટરની અંદર પાછા આવો અને ઓછામાં ઓછી 40 સેકન્ડ થઈ ગઈ હોય ત્યારે એક પ્રદક્ષિણા ગણાય છે.</li>
+<li>GPS ચોકસાઈ જુઓ. “સારી” કે “ઠીક” હોય તો બરાબર છે; “નબળી” એટલે GPS અંદાજ લગાવે છે, તેથી માળા પર ટૅપ કરો.</li>
+<li>અંતર અને સૌથી ટૂંકી પ્રદક્ષિણાનો સમય સેટિંગ્સમાં બદલી શકાય છે.</li>
+</ul>
+<h3>કંપાસ + ટૅપ</h3>
+<ul>
+<li>આ માટે પણ પેજ Claude ઍપની બહાર ખોલવું જરૂરી છે.</li>
+<li>iPhone પર મોશન ઍક્સેસની મંજૂરી માગે ત્યારે “Allow” દબાવો.</li>
+<li>ફોનને હાથમાં સપાટ પકડો, ઉપરનો ભાગ ચાલવાની દિશામાં રાખો.</li>
+<li>ઘડિયાળની દિશામાં દરેક પૂરું વર્તુળ એક પ્રદક્ષિણા ગણાય છે. પ્રણામ કરવા વળીને પાછા ફરો તો ગણાતું નથી.</li>
+<li>ફોનને ધાતુની રેલિંગ અને સ્પીકરથી દૂર રાખો, કારણ કે તેનાથી કંપાસ ખોટું બતાવી શકે છે.</li>
+</ul>
+<h3>મારો સંકલ્પ</h3>
+<ul>
+<li>સેટિંગ્સમાં તમારો સંકલ્પ લખો, જેમ કે 11 માળા. આ ઍપ પહેલાં થોડી માળા કરી હોય તો તે “આ ઍપ પહેલાં કરેલી માળા” માં લખો.</li>
+<li>માળાની નીચેની પટ્ટી બતાવે છે કે બધાં સત્ર મળીને તમે ક્યાં સુધી પહોંચ્યા છો, અને સંકલ્પ પૂર્ણ થાય તે દિવસે ઘંટડી વાગે છે અને સંદેશ આવે છે.</li>
+<li>ઇતિહાસમાંથી કોઈ સત્ર કાઢી નાખો તો તેની પ્રદક્ષિણા પણ બાદ થાય છે. “આજથી નવો સંકલ્પ શરૂ કરો” ગણતરી ફરી શૂન્યથી શરૂ કરે છે.</li>
+</ul>
+<h3>દરેક રીત માટે</h3>
+<ul>
+<li>સ્ક્રીન ચાલુ અને પેજ ખુલ્લું રાખો. ફોન લૉક થાય તો GPS અને કંપાસ ગણવાનું બંધ કરે છે.</li>
+<li>iPhone દરેક પ્રદક્ષિણાએ ધીમો ટિક અવાજ કરે છે અને Android વાઇબ્રેટ થાય છે. iPhone પર અવાજ સાઇલન્ટ સ્વિચ પ્રમાણે ચાલે છે, એટલે સાઇલન્ટ પરનો ફોન મંદિરમાં શાંત રહે છે; છતાં અવાજ જોઈતો હોય તો સેટિંગ્સમાં “iPhone સાઇલન્ટ પર હોય ત્યારે પણ અવાજ” ચાલુ કરો.</li>
+<li>એક પણ પ્રદક્ષિણા વગર “સમાપ્ત કરો” દબાવો તો ગણતરી ફરીથી શરૂ થાય છે; ઇતિહાસમાં કંઈ ઉમેરાતું નથી.</li>
+<li>ઇતિહાસમાં સત્રની બાજુના × પર ટૅપ કરો, પછી “કાઢવું?” દબાવીને તેને દૂર કરો, જેમ કે કોઈ ચકાસણી માટેનું સત્ર.</li>
+<li>તમારી ગણતરી આ જ ફોનમાં સચવાય છે, અને ઇતિહાસમાં દરેક પૂર્ણ સત્ર રહે છે.</li>
+<li>“ચાલતી વખતે સ્ક્રીન લૉક કરો” સ્ક્રીનને કાળી કરી દે છે, જેથી ખિસ્સામાં અડકવાથી કંઈ ન થાય. પ્રદક્ષિણા ઉમેરવા આંકડાને દબાવી રાખો; પાછા આવવા “અનલૉક કરવા દબાવી રાખો” ને એક સેકન્ડ દબાવી રાખો.</li>
+<li>હોમ સ્ક્રીન પર ઉમેરો (Share › Add to Home Screen). તે આખી સ્ક્રીન પર ખૂલે છે, એક વાર ઇન્ટરનેટ સાથે ખોલ્યા પછી ઇન્ટરનેટ વગર પણ ચાલે છે, અને તમારો ઇતિહાસ વધુ સુરક્ષિત રહે છે: થોડો સમય ન ખોલો તો Safari વેબસાઇટનો સચવાયેલો ડેટા કાઢી શકે છે.</li>
+<li>એક પ્રદક્ષિણાની એક મિનિટ ગણીએ તો પૂરી 108 માં સ્ક્રીન ચાલુ રાખીને લગભગ બે કલાક થાય છે. ફોન પૂરો ચાર્જ કરીને શરૂ કરો; કાળી લૉક સ્ક્રીન બેટરી બચાવે છે.</li>
+<li>“સારાંશ કૉપી કરો” (“સમાપ્ત કરો” પછી) અથવા “ઇતિહાસ કૉપી કરો” થી તમારી પ્રદક્ષિણા Notes કે WhatsApp માં પેસ્ટ કરી શકો છો.</li>
+<li>કોઈ સૂચન કે તકલીફ? મુખ્ય પેજની નીચે “પ્રતિભાવ મોકલો” નો ઉપયોગ કરો (વધુમાં વધુ 200 શબ્દો).</li>
+<li>ગોપનીયતા: મુલાકાતો નામ વગર ગણાય છે (GoatCounter, કૂકી વગર), સાથે “માળા પૂર્ણ” જેવી સામાન્ય ઘટનાઓ પણ. તમારી પ્રદક્ષિણા અને GPS લોકેશન તમારા ફોનમાં જ રહે છે.</li>
+<li>ભાષા: પેજની ઉપર English, ગુજરાતી અથવા हिंदी પસંદ કરો.</li>
+</ul>
+<h3>ફોન લૉક થાય કે કૉલ આવે તો</h3>
+<ul>
+<li>સ્ક્રીન લૉક હોય, કૉલ ચાલુ હોય અથવા તમે બીજી ઍપમાં જાઓ ત્યારે ગણતરી અટકે છે. આ પેજ પર પાછા આવો ત્યારે ફરી ચાલુ થાય છે.</li>
+<li>GPS: ગણતરી અટકી ત્યારે તમે શરૂઆતથી 12 મીટર (દૂર જવાનું અંતર) કરતાં વધુ દૂર હતા, અને શરૂઆત પસાર કરતાં પહેલાં કાઉન્ટર ફરી ખોલો, તો તે પ્રદક્ષિણા ગણાય છે.</li>
+<li>આ સંજોગોમાં GPS પ્રદક્ષિણા ચૂકી જાય છે: ગણતરી અટકી ત્યારે તમે શરૂઆતની નજીક હતા, શરૂઆત પસાર કર્યા પછી કાઉન્ટર ખોલો, અથવા ગણતરી અટકેલી હોય ત્યારે ઘણી પ્રદક્ષિણા થઈ જાય (એક જ ગણાય છે).</li>
+<li>કંપાસ: ગણતરી અટકેલી હોય ત્યારે લીધેલા વળાંક ગણાતા નથી.</li>
+<li>કૉલ પછી, શરૂઆત પર પહોંચો તે પહેલાં કાઉન્ટર ખોલો, આંકડો તપાસો, અને રહી ગયેલી દરેક પ્રદક્ષિણા માટે માળા પર એક વાર ટૅપ કરો.</li>
+<li>કૉલ પછી ટિક અવાજ બંધ થઈ જાય તો સ્ક્રીન પર એક વાર ટૅપ કરો.</li>
+<li>ગણતરી ન અટકે તે માટે પ્રદક્ષિણા દરમિયાન Settings › Display &amp; Brightness › Auto-Lock ને Never પર રાખો, અને બેટરી બચાવવા બ્રાઇટનેસ ઓછી કરો.</li>
+</ul>`
+},
+hi:{
+title:'प्रदक्षिणा',help:'मदद',langAria:'भाषा',modesAria:'गिनने का तरीका',
+mGps:'GPS + टैप',mTap:'सिर्फ़ टैप',mCmp:'कम्पास + टैप',
+frameNote:'<b>Claude ऐप के अंदर सिर्फ़ टैप काम करता है।</b> यहाँ Claude लोकेशन और कम्पास को रोक देता है, इसलिए GPS और कम्पास धुंधले दिखते हैं। “सिर्फ़ टैप” पहले से चालू है: हर प्रदक्षिणा पर माला पर टैप करें। GPS के लिए यह पेज उसके अपने वेब पते से Safari या Chrome में खोलें।',
+malaAria:'एक प्रदक्षिणा जोड़ें',of:'{t} में से',firstMala:'पहली माला',
+malasDone:v=>`${v.m} माला पूरी`,
+hintTap:'हर बार शुरुआती जगह से गुज़रते समय माला पर टैप करें।',
+hintHold:'प्रदक्षिणा जोड़ने के लिए माला को आधा सेकंड दबाए रखें।',
+hintKeep:' स्क्रीन चालू और Safari खुला रखें, वरना गिनती रुक जाएगी।',
+resumeNote:'<b>पेज दोबारा लोड होने से गिनती रुक गई।</b> आपकी प्रदक्षिणा सुरक्षित है। आगे बढ़ने के लिए “फिर शुरू करें” दबाएँ।',
+undo:'−1 वापस लें',start:'शुरू करें',pause:'रोकें',resume:'फिर शुरू करें',end:'समाप्त करें',confirm:'फिर दबाएँ',
+lockBtn:'चलते समय स्क्रीन लॉक करें',
+chipReady:'तैयार',chipCount:'गिनती चालू',chipScreen:'गिनती चालू · स्क्रीन चालू',chipPaused:'रुका हुआ',
+plLine:v=>`संकल्प: ${v.p} में से ${v.m} माला${v.c?` + ${v.c} प्रदक्षिणा`:''}`,
+plLeft:v=>'अभी '+[v.lm?`${v.lm} माला`:'',v.lc?`${v.lc} प्रदक्षिणा`:''].filter(Boolean).join(' + ')+' बाकी',
+plDone:v=>`${v.p} माला का संकल्प पूरा`,plAll:'कुल {r} प्रदक्षिणा',
+lkPl:'संकल्प: {p} में से {m}',lkPlDone:'संकल्प पूरा',
+gpsH2:'शुरुआती जगह',gStartL:'शुरुआती बिंदु',gDistL:'शुरुआत से दूरी',gAccL:'GPS सटीकता',zStart:'शुरुआती क्षेत्र',zLeave:'दूर जाने की सीमा',
+gNotSet:'तय नहीं',gReading:'माप रहा है {n}/5…',gSavedV:'सहेजा गया (±{a} मी)',gSet:'यहाँ शुरुआती बिंदु तय करें',gReset:'यहाँ शुरुआती बिंदु फिर से तय करें',
+good:'अच्छी',fair:'ठीक',weak:'कमज़ोर',accV:'±{a} मी · {q}',
+atStart:'शुरुआत पर',farSide:'दूसरी ओर',returning:'लौट रहे हैं',leaving:'दूर जा रहे हैं',distV:'{d} मी · {s}',
+gNoGeo:'इस ब्राउज़र में GPS उपलब्ध नहीं है। टैप से गिनती जारी रहेगी।',
+gRefused:'लोकेशन की अनुमति नहीं मिली। iPhone Settings › Privacy › Location Services › Safari Websites में अनुमति दें, फिर पेज दोबारा खोलें। टैप से गिनती जारी रहेगी।',
+gNoFix:'अभी GPS सिग्नल नहीं मिला। अंदर इसमें एक मिनट लग सकता है; तब तक माला पर टैप करें।',
+gStand:'शुरुआती जगह पर खड़े होकर “यहाँ शुरुआती बिंदु तय करें” दबाएँ।',
+gStandOr:'शुरुआती जगह पर खड़े होकर “यहाँ शुरुआती बिंदु तय करें” दबाएँ, या वहीं “शुरू करें” दबाएँ।',
+gTaking:'यहाँ आपका शुरुआती बिंदु लिया जा रहा है। कुछ सेकंड स्थिर खड़े रहें…',
+gStill:'शुरुआती जगह पर कुछ सेकंड स्थिर खड़े रहें…',
+gWeak:'यहाँ GPS बहुत कमज़ोर है (±{a} मी)। शुरुआत से गुज़रते समय माला पर टैप करें।',
+gSavedMsg:'शुरुआती बिंदु सहेजा गया। अब चलना शुरू करें।',
+gExplain:'शुरुआत से कम से कम <b id="tOut">12</b> मीटर दूर जाकर <b id="tIn">5</b> मीटर के अंदर लौटने पर, और <b id="tMin">40</b> सेकंड बीत जाने पर एक प्रदक्षिणा गिनी जाती है। इमारत के अंदर GPS अक्सर 10–30 मीटर तक भटकता है; सटीकता “कमज़ोर” दिखे तो माला पर टैप करें।',
+cmpH2:'कम्पास',cRound:'यह प्रदक्षिणा',cDeg:'360° में से {p}°',cFull:'पूरा चक्कर · {w} सेकंड में गिना जाएगा',
+cDefault:'फ़ोन को सपाट पकड़ें, ऊपर का हिस्सा चलने की दिशा में रखें। घड़ी की दिशा में हर पूरा चक्कर एक प्रदक्षिणा जोड़ता है; प्रणाम के लिए मुड़कर वापस आने पर यह नहीं गिना जाता।',
+cCalib:'कम्पास को ठीक करना ज़रूरी है: धातु से दूर रहकर फ़ोन को कुछ बार 8 के आकार में घुमाएँ।',
+cRefused:'मोशन एक्सेस की अनुमति नहीं मिली। टैप से गिनती जारी रहेगी।',
+cAllow:'कम्पास की अनुमति देने के लिए “शुरू करें” या “फिर शुरू करें” दबाएँ।',
+cNoAccess:'इस ब्राउज़र में कम्पास उपलब्ध नहीं है। टैप से गिनती जारी रहेगी।',
+cMinNote:'पिछली प्रदक्षिणा के <b id="cMin">40</b> सेकंड से पहले अगली प्रदक्षिणा नहीं गिनी जाती, ताकि जल्दी घूमने से अतिरिक्त प्रदक्षिणा न जुड़े। घर पर जाँच रहे हैं? सेटिंग्स में “सबसे छोटी प्रदक्षिणा” को 5 करें।',
+statsAria:'यह सत्र',malasOf:'{t} की माला',stTotal:'कुल प्रदक्षिणा',stTime:'समय',stAvg:'प्रति प्रदक्षिणा औसत',
+setSum:'सेटिंग्स',sTargetL:'एक माला में प्रदक्षिणा',sTickL:'हर प्रदक्षिणा पर टिक आवाज़',sChimeL:'माला पूरी होने पर घंटी',
+sHoldL:'गिनने के लिए दबाए रखें (जेब में सुरक्षित)',sLoudL:'iPhone साइलेंट पर हो तब भी आवाज़',
+setNote:'iPhone वेब पेज को खुद वाइब्रेट नहीं करने देता, इसलिए हर प्रदक्षिणा पर हल्की टिक आवाज़ आती है। ऊपर का विकल्प चालू न करें तो आवाज़ साइलेंट स्विच के हिसाब से चलती है।',
+plH3:'मेरा संकल्प',sPledgeL:'संकल्प, माला (0 = बंद)',sPDoneL:'इस ऐप से पहले की गई माला',
+pledgeNew:'आज से नया संकल्प शुरू करें',pledgeConfirm:'शून्य से शुरू करने के लिए फिर दबाएँ',
+gpsH3:'GPS',sInL:'शुरुआती क्षेत्र की त्रिज्या, मीटर',sOutL:'दूर जाने की दूरी, मीटर',sMinL:'सबसे छोटी प्रदक्षिणा, सेकंड',sAccL:'GPS त्रुटि इससे ज़्यादा हो तो अनदेखा करें, मीटर',
+histSum:'इतिहास',allTime:v=>`अब तक: ${v.n} ${v.n===1?'सत्र':'सत्रों'} में ${v.m} माला`,
+histEmpty:'पूरे हुए सत्र यहाँ दिखेंगे।',histRounds:'{n} प्रदक्षिणा',
+delAria:'यह सत्र हटाएँ',delConfirm:'हटाएँ?',delConfirmAria:'हटाने की पुष्टि करें',
+cpy:'इतिहास कॉपी करें',clr:'इतिहास साफ़ करें',clrConfirm:'पूरा इतिहास साफ़ करने के लिए फिर दबाएँ',
+fbSum:'प्रतिक्रिया भेजें',fbLabel:'क्या अच्छा चला, क्या नहीं चला, या ऐप में क्या जोड़ा जाए, यह लिखें। अधिकतम 200 शब्द। जवाब चाहिए तो अपना नाम या नंबर लिखें।',
+fbPh:'आपकी प्रतिक्रिया…',fbSend:'भेजें',words:'{w} / {max} शब्द',
+fbNote:'सिर्फ़ आपका संदेश, गिनने का तरीका और फ़ोन का प्रकार भेजा जाता है।',
+fbEmpty:'पहले कुछ लिखें।',fbShorten:'कृपया इसे {max} शब्दों में छोटा करें।',
+fbFrame:'प्रतिक्रिया सिर्फ़ ऐप के अपने वेब पते से भेजी जा सकती है, Claude के अंदर से नहीं।',
+fbNotSet:'प्रतिक्रिया अभी सेट नहीं है।',
+fbOffline:'अभी इंटरनेट नहीं है। आपका संदेश यहाँ सुरक्षित है; इंटरनेट मिलने पर फिर “भेजें” दबाएँ।',
+fbSending:'भेजा जा रहा है…',fbFail:'अभी भेजा नहीं जा सका। थोड़ी देर बाद फिर कोशिश करें; आपका संदेश यहाँ सुरक्षित है।',
+fbFailNet:'भेजा नहीं जा सका। इंटरनेट जाँचकर फिर कोशिश करें; आपका संदेश यहाँ सुरक्षित है।',
+credit:'रचना: कुलदीप राठोड',
+sumH:'सत्र पूरा',sumMl:v=>`${v.t} की माला`,
+sumR:v=>`+ ${v.c} और प्रदक्षिणा`,sumNone:'कोई अतिरिक्त प्रदक्षिणा नहीं',
+sumT:v=>`कुल ${v.total} प्रदक्षिणा · ${v.time}${v.avg?` · प्रति प्रदक्षिणा ${v.avg}`:''}`,
+sumCopy:'सारांश कॉपी करें',sumFb:'प्रतिक्रिया भेजें',sumOk:'नया सत्र शुरू करें',copied:'कॉपी हो गया',copyFail:'कॉपी नहीं हुआ',
+tMala:'{n} माला पूरी',tPledge:v=>`आपका ${v.p} माला का संकल्प पूरा हुआ`,
+tPocket:'जेब-सुरक्षित चालू है: दबाए रखें',tHoldAdd:'प्रदक्षिणा जोड़ने के लिए दबाए रखें',
+tNoRounds:'अभी कोई प्रदक्षिणा नहीं, इसलिए कुछ सहेजा नहीं गया',tNewPledge:'नया संकल्प शुरू हुआ',tThanks:'साझा करने के लिए धन्यवाद!',
+copyTitle:'प्रदक्षिणा',histTitle:'प्रदक्षिणा इतिहास',
+line:v=>`${v.date}: ${v.t} की ${v.m} माला${v.c?` + ${v.c}`:''} = ${v.tot} प्रदक्षिणा, ${v.time}`,
+perRound:', प्रति प्रदक्षिणा {avg}',
+lockAria:'लॉक किया गया काउंटर',lkAria:'प्रदक्षिणा जोड़ने के लिए दबाए रखें',
+lkHint:'स्क्रीन लॉक है, इसलिए छूने से कुछ नहीं होगा। प्रदक्षिणा जोड़ने के लिए अंक को दबाए रखें।',
+lkOpen:'अनलॉक के लिए दबाए रखें',paused:' · रुका हुआ',close:'बंद करें',
+helpHTML:`<h2 id="helpH">इस्तेमाल कैसे करें</h2>
+<h3>शुरुआत</h3>
+<ol>
+<li>ऊपर से गिनने का तरीका चुनें: GPS + टैप, सिर्फ़ टैप या कम्पास + टैप।</li>
+<li>“शुरू करें” दबाएँ, या सीधे माला पर टैप करें।</li>
+<li>हर प्रदक्षिणा पर एक मनका रंग जाता है। 108 होने पर घंटी बजती है, गिनती फिर 0 से शुरू होती है और एक माला जुड़ जाती है।</li>
+<li>कोई प्रदक्षिणा गिनने से रह गई? माला पर टैप करें। गलती से गिनी गई? “−1 वापस लें” दबाएँ।</li>
+<li>पूरा होने पर कुल देखने के लिए “समाप्त करें” दो बार दबाएँ।</li>
+</ol>
+<h3>सिर्फ़ टैप</h3>
+<ul>
+<li>हर बार शुरुआती जगह से गुज़रते समय माला पर कहीं भी टैप करें।</li>
+<li>यह हर जगह काम करता है, Claude ऐप के अंदर भी।</li>
+<li>एक सेकंड के अंदर किए गए दो टैप एक ही गिने जाते हैं।</li>
+<li>फ़ोन जेब में है? सेटिंग्स में “गिनने के लिए दबाए रखें” चालू करें, ताकि अनजाने में छू जाने से प्रदक्षिणा न जुड़े।</li>
+</ul>
+<h3>GPS + टैप</h3>
+<ul>
+<li>यह तभी काम करता है जब यह पेज Safari या Chrome में उसके अपने वेब पते से खोला गया हो, Claude ऐप के अंदर नहीं।</li>
+<li>शुरुआती जगह पर खड़े होकर “शुरू करें” दबाएँ। अगर कोई शुरुआती बिंदु सहेजा नहीं है, या आप सहेजे गए बिंदु से 100 मीटर से ज़्यादा दूर हैं (दूसरा मंदिर), तो ऐप वहीं नया शुरुआती बिंदु ले लेता है। लगभग 5 सेकंड स्थिर खड़े रहें।</li>
+<li>इसे ठीक करने के लिए शुरुआती जगह पर खड़े होकर “यहाँ शुरुआती बिंदु फिर से तय करें” दबाएँ।</li>
+<li>“शुरू करें” दबाकर चलें। सामान्य रूप से, जब आप 12 मीटर दूर जाकर शुरुआत से 5 मीटर के अंदर लौटते हैं और कम से कम 40 सेकंड बीत चुके हों, तब एक प्रदक्षिणा गिनी जाती है।</li>
+<li>GPS सटीकता देखें। “अच्छी” या “ठीक” हो तो सही है; “कमज़ोर” का मतलब है कि GPS अंदाज़ा लगा रहा है, इसलिए माला पर टैप करें।</li>
+<li>दूरी और सबसे छोटी प्रदक्षिणा का समय सेटिंग्स में बदला जा सकता है।</li>
+</ul>
+<h3>कम्पास + टैप</h3>
+<ul>
+<li>इसके लिए भी पेज Claude ऐप के बाहर खोलना ज़रूरी है।</li>
+<li>iPhone पर मोशन एक्सेस की अनुमति माँगी जाए तो “Allow” दबाएँ।</li>
+<li>फ़ोन को हाथ में सपाट पकड़ें, ऊपर का हिस्सा चलने की दिशा में रखें।</li>
+<li>घड़ी की दिशा में हर पूरा चक्कर एक प्रदक्षिणा गिना जाता है। प्रणाम के लिए मुड़कर वापस आने पर यह नहीं गिना जाता।</li>
+<li>फ़ोन को धातु की रेलिंग और स्पीकर से दूर रखें, क्योंकि इनसे कम्पास गलत दिशा दिखा सकता है।</li>
+</ul>
+<h3>मेरा संकल्प</h3>
+<ul>
+<li>सेटिंग्स में अपना संकल्प लिखें, जैसे 11 माला। अगर इस ऐप से पहले कुछ माला कर चुके हैं, तो उन्हें “इस ऐप से पहले की गई माला” में लिखें।</li>
+<li>माला के नीचे की पट्टी दिखाती है कि सभी सत्रों को मिलाकर आप कहाँ तक पहुँचे हैं, और संकल्प पूरा होने के दिन घंटी बजती है और संदेश आता है।</li>
+<li>इतिहास से कोई सत्र हटाने पर उसकी प्रदक्षिणा भी घट जाती है। “आज से नया संकल्प शुरू करें” गिनती को फिर शून्य से शुरू करता है।</li>
+</ul>
+<h3>हर तरीके के लिए</h3>
+<ul>
+<li>स्क्रीन चालू और पेज खुला रखें। फ़ोन लॉक होने पर GPS और कम्पास गिनना बंद कर देते हैं।</li>
+<li>iPhone हर प्रदक्षिणा पर हल्की टिक आवाज़ करता है और Android वाइब्रेट होता है। iPhone पर आवाज़ साइलेंट स्विच के हिसाब से चलती है, इसलिए साइलेंट पर रखा फ़ोन मंदिर में शांत रहता है; फिर भी आवाज़ चाहिए तो सेटिंग्स में “iPhone साइलेंट पर हो तब भी आवाज़” चालू करें।</li>
+<li>बिना किसी प्रदक्षिणा के “समाप्त करें” दबाने पर गिनती फिर से शुरू हो जाती है; इतिहास में कुछ नहीं जुड़ता।</li>
+<li>इतिहास में किसी सत्र के पास × पर टैप करें, फिर “हटाएँ?” दबाकर उसे हटाएँ, जैसे कोई जाँच वाला सत्र।</li>
+<li>आपकी गिनती इसी फ़ोन में सहेजी जाती है, और इतिहास में हर पूरा सत्र रहता है।</li>
+<li>“चलते समय स्क्रीन लॉक करें” स्क्रीन को काला कर देता है, ताकि जेब में छूने से कुछ न हो। प्रदक्षिणा जोड़ने के लिए अंक को दबाए रखें; वापस आने के लिए “अनलॉक के लिए दबाए रखें” को एक सेकंड दबाए रखें।</li>
+<li>होम स्क्रीन पर जोड़ें (Share › Add to Home Screen)। यह पूरी स्क्रीन पर खुलता है, एक बार इंटरनेट के साथ खोलने के बाद बिना इंटरनेट भी चलता है, और आपका इतिहास ज़्यादा सुरक्षित रहता है: कुछ समय तक न खोलने पर Safari वेबसाइट का सहेजा डेटा हटा सकता है।</li>
+<li>एक प्रदक्षिणा में एक मिनट मानें तो पूरी 108 में स्क्रीन चालू रखकर लगभग दो घंटे लगते हैं। फ़ोन पूरा चार्ज करके शुरू करें; काली लॉक स्क्रीन बैटरी बचाती है।</li>
+<li>“सारांश कॉपी करें” (“समाप्त करें” के बाद) या “इतिहास कॉपी करें” से आप अपनी प्रदक्षिणा Notes या WhatsApp में पेस्ट कर सकते हैं।</li>
+<li>कोई सुझाव या परेशानी? मुख्य पेज के नीचे “प्रतिक्रिया भेजें” का इस्तेमाल करें (अधिकतम 200 शब्द)।</li>
+<li>गोपनीयता: विज़िट बिना नाम के गिनी जाती हैं (GoatCounter, बिना कुकी), साथ में “माला पूरी” जैसी सामान्य घटनाएँ भी। आपकी प्रदक्षिणा और GPS लोकेशन आपके फ़ोन में ही रहती है।</li>
+<li>भाषा: पेज के ऊपर English, ગુજરાતી या हिंदी चुनें।</li>
+</ul>
+<h3>फ़ोन लॉक हो या कॉल आए तो</h3>
+<ul>
+<li>स्क्रीन लॉक होने, कॉल चलने या दूसरे ऐप में जाने पर गिनती रुक जाती है। इस पेज पर लौटने पर गिनती फिर से चालू हो जाती है।</li>
+<li>GPS: अगर गिनती रुकते समय आप शुरुआत से 12 मीटर (दूर जाने की दूरी) से ज़्यादा दूर थे, और शुरुआत पार करने से पहले काउंटर फिर खोल लेते हैं, तो वह प्रदक्षिणा गिनी जाती है।</li>
+<li>इन हालात में GPS प्रदक्षिणा छोड़ देता है: गिनती रुकते समय आप शुरुआत के पास थे, आप शुरुआत पार करने के बाद काउंटर खोलते हैं, या गिनती रुकी रहने के दौरान कई प्रदक्षिणा हो जाती हैं (सिर्फ़ एक गिनी जाती है)।</li>
+<li>कम्पास: गिनती रुकी रहने के दौरान लिए गए मोड़ नहीं गिने जाते।</li>
+<li>कॉल के बाद, शुरुआत पर पहुँचने से पहले काउंटर खोलें, अंक जाँचें, और छूटी हुई हर प्रदक्षिणा के लिए माला पर एक बार टैप करें।</li>
+<li>कॉल के बाद टिक आवाज़ बंद हो जाए तो स्क्रीन पर एक बार टैप करें।</li>
+<li>गिनती न रुके, इसके लिए प्रदक्षिणा के दौरान Settings › Display &amp; Brightness › Auto-Lock को Never पर रखें, और बैटरी बचाने के लिए ब्राइटनेस कम करें।</li>
+</ul>`
+}};
+let lang=L[S.lang]?S.lang:(()=>{const n=(navigator.language||'').toLowerCase();return n.startsWith('gu')?'gu':n.startsWith('hi')?'hi':'en'})();
+const DIG={gu:'૦૧૨૩૪૫૬૭૮૯',hi:'०१२३४५६७८९'};
+const ND=x=>{const m=DIG[lang];return m?String(x).replace(/\d/g,d=>m[d]):String(x)};
+const LD=s=>{const m=DIG[lang];return m?s.replace(/(<[^>]*>)|\d/g,(x,tag)=>tag||m[x]):s};
+const T=(k,v={})=>{const e=(L[lang]&&L[lang][k]!=null)?L[lang][k]:L.en[k];if(e==null)return k;return LD(typeof e==='function'?e(v):String(e).replace(/\{(\w+)\}/g,(_,x)=>v[x]!=null?v[x]:''))};
+const LOC={en:undefined,gu:'gu-IN',hi:'hi-IN'};
 /* anonymous usage events for GoatCounter: no names, no GPS, no counts of personal data */
 const track=n=>{try{if(window.goatcounter&&typeof window.goatcounter.count==='function')window.goatcounter.count({path:n,title:n,event:true})}catch(e){}};
 const p2=n=>String(n).padStart(2,'0');
@@ -403,8 +764,8 @@ function add(src){
   lastCount=now;gState='near';
   if(src==='compass')cBase=Math.max(cBase+360,cCum-20);else cBase=cCum;
   const done=S.total%S.target===0;
-  fb(done);if(done){toast(`Mala ${Math.floor(S.total/S.target)} complete`);track('mala-complete-'+S.mode)}
-  const P=pledgeInfo();if(P&&P.r===P.goal){toast(`Your pledge of ${P.p} malas is complete`);if(!done&&S.set.chime)chime();track('pledge-complete')}
+  fb(done);if(done){toast(T('tMala',{n:Math.floor(S.total/S.target)}));track('mala-complete-'+S.mode)}
+  const P=pledgeInfo();if(P&&P.r===P.goal){toast(T('tPledge',{p:P.p}));if(!done&&S.set.chime)chime();track('pledge-complete')}
   save();render();
 }
 $('undo').onclick=()=>{audio();if(!S.total)return;S.total--;S.laps.pop();if(S.laps.length)lastCount=S.laps[S.laps.length-1];save();render()};
@@ -416,33 +777,33 @@ function sensorsOff(){if(!setting)gpsOff();compassOff()}
 
 /* GPS */
 let wid=null,setting=null,lastFix=null,needStart=false;
-const gNote=t=>{$('gNote').textContent=t};
-function gpsOn(){if(wid!==null||inFrame)return;if(!navigator.geolocation){gNote('This browser has no GPS access. Tapping still works.');return}wid=navigator.geolocation.watchPosition(onFix,onGErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+let gN=['',{}];const gNote=(k,v={})=>{gN=[k,v];$('gNote').textContent=k?T(k,v):''};
+function gpsOn(){if(wid!==null||inFrame)return;if(!navigator.geolocation){gNote('gNoGeo');return}wid=navigator.geolocation.watchPosition(onFix,onGErr,{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
 function gpsOff(){if(wid!==null){navigator.geolocation.clearWatch(wid);wid=null}}
-function onGErr(e){gNote(e.code===1?'Location was refused. Allow it in iPhone Settings › Privacy › Location Services › Safari Websites, then reload. Tapping still works.':'No GPS fix yet. Indoors this can take a minute; tap the mala meanwhile.')}
+function onGErr(e){gNote(e.code===1?'gRefused':'gNoFix')}
 const dist=(a,b)=>{const k=Math.PI/180,x=(b.lon-a.lon)*k*Math.cos((a.lat+b.lat)*k/2),y=(b.lat-a.lat)*k;return Math.hypot(x,y)*6371000};
 function onFix(p){
   const f={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||999};lastFix=f;
-  if(needStart&&!setting){needStart=false;if(!S.start||(f.acc<100&&dist(S.start,f)>100)){setting=[];gNote('Taking your start point here. Stand still for a few seconds…')}}
+  if(needStart&&!setting){needStart=false;if(!S.start||(f.acc<100&&dist(S.start,f)>100)){setting=[];gNote('gTaking')}}
   if(setting){setting.push(f);if(setting.length>=5)finishStart();renderGps();return}
-  if(!S.start){gNote('Stand at your starting point and tap “Set start point here”.');renderGps();return}
-  if(f.acc>S.set.maxAcc){gNote(`GPS is too weak here (±${Math.round(f.acc)} m). Tap the mala when you pass the start.`);renderGps();return}
+  if(!S.start){gNote('gStand');renderGps();return}
+  if(f.acc>S.set.maxAcc){gNote('gWeak',{a:Math.round(f.acc)});renderGps();return}
   const d=dist(S.start,f);ds=ds==null?d:ds*.4+d*.6;gNote('');
   if(ds>=S.set.outR)gState='away';
   else if(ds<=S.set.inR&&gState==='away'&&S.running&&Date.now()-lastCount>=S.set.minLap*1000)add('gps');
   renderGps();
 }
-function finishStart(){let w=0,la=0,lo=0,best=999;for(const f of setting){const k=1/Math.max(f.acc,1)**2;w+=k;la+=f.lat*k;lo+=f.lon*k;best=Math.min(best,f.acc)}S.start={lat:la/w,lon:lo/w,acc:best};setting=null;gState='near';ds=0;save();if(!S.running||S.mode!=='gps')gpsOff();gNote('Start point saved. Begin walking.')}
-$('setStart').onclick=()=>{audio();if(inFrame)return;setting=[];gNote('Stand still at the start for a few seconds…');gpsOn();renderGps()};
+function finishStart(){let w=0,la=0,lo=0,best=999;for(const f of setting){const k=1/Math.max(f.acc,1)**2;w+=k;la+=f.lat*k;lo+=f.lon*k;best=Math.min(best,f.acc)}S.start={lat:la/w,lon:lo/w,acc:best};setting=null;gState='near';ds=0;save();if(!S.running||S.mode!=='gps')gpsOff();gNote('gSavedMsg')}
+$('setStart').onclick=()=>{audio();if(inFrame)return;setting=[];gNote('gStill');gpsOn();renderGps()};
 
 /* compass */
 let cOn=false,cRaf=0,cBad=false;
-const cNote=t=>{$('cNote').textContent=t},CN=$('cNote').textContent;
+let cN='cDefault';const cNote=k=>{cN=k;$('cNote').textContent=T(k)};
 function onOri(e){
   const h=(typeof e.webkitCompassHeading==='number'&&e.webkitCompassHeading>=0)?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);
   if(h==null)return;
   const ca=e.webkitCompassAccuracy,bad=typeof ca==='number'&&(ca<0||ca>30);
-  if(bad!==cBad){cBad=bad;cNote(bad?'The compass needs calibrating: move the phone in a figure-8 a few times, away from metal.':CN)}
+  if(bad!==cBad){cBad=bad;cNote(bad?'cCalib':'cDefault')}
   if(cPrev!==null)cCum+=((h-cPrev+540)%360)-180;
   cPrev=h;
   if(cCum-cBase>=360&&S.running&&Date.now()-lastCount>=S.set.minLap*1000)add('compass');
@@ -452,8 +813,8 @@ function compassOn(){
   if(cOn||inFrame)return;
   const go=()=>{cPrev=null;window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('deviceorientation',onOri);cOn=true};
   const DOE=window.DeviceOrientationEvent;
-  if(DOE&&typeof DOE.requestPermission==='function')DOE.requestPermission().then(r=>r==='granted'?go():cNote('Motion access was refused. Tapping still works.')).catch(()=>cNote('Tap Start or Resume to allow compass access.'));
-  else if(DOE)go();else cNote('This browser has no compass access. Tapping still works.');
+  if(DOE&&typeof DOE.requestPermission==='function')DOE.requestPermission().then(r=>r==='granted'?go():cNote('cRefused')).catch(()=>cNote('cAllow'));
+  else if(DOE)go();else cNote('cNoAccess');
 }
 function compassOff(){if(!cOn)return;window.removeEventListener('deviceorientationabsolute',onOri);window.removeEventListener('deviceorientation',onOri);cOn=false}
 
@@ -467,92 +828,92 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* drawing */
 function renderChip(){
-  const c=$('chip');c.textContent=S.running?(wl?'Counting · screen on':'Counting'):(S.total||S.elapsed?'Paused':'Ready');c.classList.toggle('on',S.running);
-  let h=S.set.hold?'Press and hold the mala for half a second to add a round.':'Tap the mala each time you pass your starting point.';
-  if(S.running&&!wl&&S.mode!=='tap')h+=' Keep the screen on and Safari open, or counting pauses.';
+  const c=$('chip');c.textContent=T(S.running?(wl?'chipScreen':'chipCount'):(S.total||S.elapsed?'chipPaused':'chipReady'));c.classList.toggle('on',S.running);
+  let h=T(S.set.hold?'hintHold':'hintTap');
+  if(S.running&&!wl&&S.mode!=='tap')h+=T('hintKeep');
   $('hint').textContent=h;
 }
 function renderGps(){
   if(S.mode!=='gps')return;
-  $('gStart').textContent=setting?`Reading ${setting.length}/5…`:S.start?`Saved (±${Math.round(S.start.acc)} m)`:'Not set';
-  $('setStart').textContent=S.start?'Reset start point here':'Set start point here';
-  $('gAcc').textContent=lastFix?`±${Math.round(lastFix.acc)} m · ${lastFix.acc<=8?'good':lastFix.acc<=S.set.maxAcc?'fair':'weak'}`:'—';
-  const st=ds==null?'':ds<=S.set.inR?'at start':ds>=S.set.outR?'far side':gState==='away'?'returning':'leaving';
-  $('gDist').textContent=ds==null||!S.start?'—':`${ds.toFixed(1)} m · ${st}`;
+  $('gStart').textContent=setting?T('gReading',{n:setting.length}):S.start?T('gSavedV',{a:Math.round(S.start.acc)}):T('gNotSet');
+  $('setStart').textContent=T(S.start?'gReset':'gSet');
+  $('gAcc').textContent=lastFix?T('accV',{a:Math.round(lastFix.acc),q:T(lastFix.acc<=8?'good':lastFix.acc<=S.set.maxAcc?'fair':'weak')}):'—';
+  const st=ds==null?'':T(ds<=S.set.inR?'atStart':ds>=S.set.outR?'farSide':gState==='away'?'returning':'leaving');
+  $('gDist').textContent=ds==null||!S.start?'—':T('distV',{d:ds.toFixed(1),s:st});
   const span=S.set.outR*1.5;
   $('gFill').style.width=(ds==null?0:Math.min(ds/span,1)*100)+'%';
   $('mIn').style.left=(S.set.inR/span*100)+'%';$('mOut').style.left=(S.set.outR/span*100)+'%';
-  $('tIn').textContent=S.set.inR;$('tOut').textContent=S.set.outR;$('tMin').textContent=S.set.minLap;
+  $('tIn').textContent=ND(S.set.inR);$('tOut').textContent=ND(S.set.outR);$('tMin').textContent=ND(S.set.minLap);
 }
 function renderCmp(){if(S.mode!=='compass'||cRaf)return;cRaf=requestAnimationFrame(()=>{cRaf=0;const raw=cCum-cBase,p=Math.max(0,Math.min(360,raw)),wait=Math.ceil((S.set.minLap*1000-(Date.now()-lastCount))/1000),hold=S.running&&raw>=360&&wait>0;
-  $('cDeg').textContent=hold?`Full circle · counts in ${wait} s`:`${Math.round(p)}° of 360°`;$('cFill').style.width=(p/3.6)+'%';$('cFill').classList.toggle('ready',hold);$('cMin').textContent=S.set.minLap})}
+  $('cDeg').textContent=hold?T('cFull',{w:wait}):T('cDeg',{p:Math.round(p)});$('cFill').style.width=(p/3.6)+'%';$('cFill').classList.toggle('ready',hold);$('cMin').textContent=ND(S.set.minLap)})}
 function renderHist(){
   const H=S.hist,allM=H.reduce((a,r)=>a+Math.floor(num(r.total)/Math.max(1,num(r.target,108))),0);
-  $('allTime').textContent=H.length?`All time: ${allM} mala${allM===1?'':'s'} across ${H.length} session${H.length===1?'':'s'}`:'';
+  $('allTime').textContent=H.length?T('allTime',{m:allM,n:H.length}):'';
   $('hrow').hidden=!H.length;
   $('hist').innerHTML=H.length?H.map((r,i)=>{const t=Math.max(1,num(r.target,108)),tot=num(r.total),m=Math.floor(tot/t),c=tot%t,dt=new Date(num(r.d));
-    return`<li><span class="t">${esc(dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))}</span><span class="n">${m} × ${t}</span><button class="hdel${delArm===i?' arm':''}" type="button" data-i="${i}" aria-label="${delArm===i?'Confirm delete':'Delete this session'}">${delArm===i?'Delete?':'×'}</button><span class="s">${esc(dt.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))} · ${fmt(num(r.ms))}</span><span class="s r">${c?`+${c} · `:''}${tot} rounds</span></li>`}).join(''):'<li class="empty">Finished sessions appear here.</li>';
+    return`<li><span class="t">${esc(ND(dt.toLocaleDateString(LOC[lang],{weekday:'short',month:'short',day:'numeric'})))}</span><span class="n">${ND(m)} × ${ND(t)}</span><button class="hdel${delArm===i?' arm':''}" type="button" data-i="${i}" aria-label="${esc(T(delArm===i?'delConfirmAria':'delAria'))}">${delArm===i?esc(T('delConfirm')):'×'}</button><span class="s">${esc(ND(dt.toLocaleTimeString(LOC[lang],{hour:'numeric',minute:'2-digit'})))} · ${ND(fmt(num(r.ms)))}</span><span class="s r">${c?`+${ND(c)} · `:''}${esc(T('histRounds',{n:tot}))}</span></li>`}).join(''):`<li class="empty">${esc(T('histEmpty'))}</li>`;
 }
 let delArm=-1,delT=0;
 function pledgeInfo(){const p=num(S.set.pledge);if(!p)return null;const t=S.target,from=num(S.pledgeFrom);let r=num(S.set.pledgeDone)*t+S.total;
   for(const h of S.hist)if(num(h.d)>=from)r+=num(h.total);const goal=p*t;return{p,t,r,goal,m:Math.floor(r/t),c:r%t,left:Math.max(0,goal-r)}}
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
-function renderPledge(){const P=pledgeInfo();$('pledge').hidden=!P;$('lkPledge').textContent=P?(P.left?`Pledge: ${P.m} of ${P.p}`:'Pledge complete'):'';if(!P)return;
+function renderPledge(){const P=pledgeInfo();$('pledge').hidden=!P;$('lkPledge').textContent=P?(P.left?T('lkPl',{m:P.m,p:P.p}):T('lkPlDone')):'';if(!P)return;
   const done=!P.left,lm=Math.floor(P.left/P.t),lc=P.left%P.t;
-  $('plText').textContent=done?`Pledge of ${plural(P.p,'mala')} complete`:`Pledge: ${P.m} of ${plural(P.p,'mala')}${P.c?` + ${plural(P.c,'round')}`:''}`;
-  $('plLeft').textContent=done?`${P.r} rounds in all`:`${[lm?plural(lm,'mala'):'',lc?plural(lc,'round'):''].filter(Boolean).join(' + ')} to go`;
+  $('plText').textContent=done?T('plDone',{p:P.p}):T('plLine',{m:P.m,p:P.p,c:P.c});
+  $('plLeft').textContent=done?T('plAll',{r:P.r}):T('plLeft',{lm,lc});
   $('plFill').style.width=Math.min(100,P.r/P.goal*100)+'%';$('pledge').classList.toggle('done',done)}
 function render(){
   const t=S.target,m=Math.floor(S.total/t),c=S.total%t,lit=Math.round(c/t*N);
-  $('cnt').textContent=c;$('of').textContent='of '+t;
-  $('pill').textContent=m?`${m} mala${m>1?'s':''} complete`:'First mala';
+  $('cnt').textContent=ND(c);$('of').textContent=T('of',{t});
+  $('pill').textContent=m?T('malasDone',{m}):T('firstMala');
   beads.forEach((b,i)=>{b.classList.toggle('on',i<lit);b.classList.toggle('nx',i===lit&&S.running)});
-  $('sMalas').textContent=m;$('sMalasL').textContent=`Malas of ${t}`;$('sTotal').textContent=S.total;$('sTime').textContent=fmt(live());
-  const a=avgLap();$('sLap').textContent=a?fmt(a):'—';
-  $('run').textContent=S.running?'Pause':(S.total||S.elapsed?'Resume':'Start');
+  $('sMalas').textContent=ND(m);$('sMalasL').textContent=T('malasOf',{t});$('sTotal').textContent=ND(S.total);$('sTime').textContent=ND(fmt(live()));
+  const a=avgLap();$('sLap').textContent=a?ND(fmt(a)):'—';
+  $('run').textContent=T(S.running?'pause':(S.total||S.elapsed?'resume':'start'));
   $('undo').disabled=!S.total;
   document.querySelectorAll('input[name=mode]').forEach(r=>{r.checked=r.value===S.mode;r.disabled=inFrame&&r.value!=='tap'});
   $('frameNote').hidden=!inFrame;$('gpsBox').hidden=S.mode!=='gps';$('cmpBox').hidden=S.mode!=='compass';
   renderChip();renderGps();renderCmp();renderHist();renderPledge();renderLock();
 }
-const MODES={gps:'GPS + tap',tap:'Tap only',compass:'Compass + tap'};
+const MODES={gps:'GPS + tap',tap:'Tap only',compass:'Compass + tap'},MK={gps:'mGps',tap:'mTap',compass:'mCmp'};
 /* feedback: emailed to the owner through Web3Forms; the access key routes mail without showing the address */
 const FB_KEY='05da8976-f982-465d-b87a-a51295b669ea',FBK='pradakshina.fb',FB_MAX=200;
 const words=t=>(t.trim().match(/\S+/g)||[]).length;
-const fbMsg=t=>{$('fbMsg').textContent=t};
-function fbCount(){const w=words($('fbText').value),c=$('fbCount');c.textContent=`${w} / ${FB_MAX} words`;c.classList.toggle('over',w>FB_MAX);$('fbSend').disabled=w>FB_MAX;if(w>FB_MAX)fbMsg(`Please shorten it to ${FB_MAX} words.`);else if($('fbMsg').textContent.startsWith('Please shorten'))fbMsg('')}
+let fbN=['',{}];const fbMsg=(k,v={})=>{fbN=[k,v];$('fbMsg').textContent=k?T(k,v):''};
+function fbCount(){const w=words($('fbText').value),c=$('fbCount');c.textContent=T('words',{w,max:FB_MAX});c.classList.toggle('over',w>FB_MAX);$('fbSend').disabled=w>FB_MAX;if(w>FB_MAX)fbMsg('fbShorten',{max:FB_MAX});else if(fbN[0]==='fbShorten')fbMsg('')}
 try{$('fbText').value=localStorage.getItem(FBK)||''}catch(e){}
 $('fbText').addEventListener('input',()=>{fbCount();try{localStorage.setItem(FBK,$('fbText').value)}catch(e){}});
 $('fbForm').addEventListener('submit',async e=>{
   e.preventDefault();const t=$('fbText').value.trim(),btn=$('fbSend');
-  if(!t){fbMsg('Please write something first.');return}
+  if(!t){fbMsg('fbEmpty');return}
   if(words(t)>FB_MAX){fbCount();return}
   if($('fbHp').checked)return;
-  if(inFrame){fbMsg('Feedback can only be sent from the app’s own web address, not inside the Claude viewer.');return}
-  if(!FB_KEY||FB_KEY.startsWith('WEB3')){fbMsg('Feedback isn’t set up yet.');return}
-  if(navigator.onLine===false){fbMsg('No internet right now. Your message is kept here; tap Send again when you’re online.');return}
-  btn.disabled=true;fbMsg('Sending…');
+  if(inFrame){fbMsg('fbFrame');return}
+  if(!FB_KEY||FB_KEY.startsWith('WEB3')){fbMsg('fbNotSet');return}
+  if(navigator.onLine===false){fbMsg('fbOffline');return}
+  btn.disabled=true;fbMsg('fbSending');
   const ua=navigator.userAgent,dev=/iPhone|iPad|iPod/.test(ua)?'iPhone/iPad':/Android/.test(ua)?'Android':'Other';
   try{
     const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
       body:JSON.stringify({access_key:FB_KEY,subject:'Pradakshina counter feedback',from_name:'Pradakshina counter',message:t,method:MODES[S.mode],phone:dev})});
     const j=await r.json().catch(()=>({}));
-    if(r.ok&&j.success!==false){$('fbText').value='';fbMsg('');try{localStorage.removeItem(FBK)}catch(e){}$('fbBox').open=false;toast('Thanks for sharing!');track('feedback-sent')}
-    else fbMsg('Couldn’t send right now. Please try again later; your message is kept here.');
-  }catch(err){fbMsg('Couldn’t send. Check your internet and try again; your message is kept here.')}
+    if(r.ok&&j.success!==false){$('fbText').value='';fbMsg('');try{localStorage.removeItem(FBK)}catch(e){}$('fbBox').open=false;toast(T('tThanks'));track('feedback-sent')}
+    else fbMsg('fbFail');
+  }catch(err){fbMsg('fbFailNet')}
   btn.disabled=false;fbCount();
 });
 fbCount();
 function renderLock(){
   if($('lock').hidden)return;const t=S.target,m=Math.floor(S.total/t);
-  $('lkCnt').textContent=S.total%t;$('lkOf').textContent='of '+t;$('lkMala').textContent=m?`${m} mala${m>1?'s':''} complete`:'First mala';
-  $('lkTime').textContent=fmt(live());$('lkMode').textContent=MODES[S.mode]+(S.running?'':' · paused');renderPledge();
+  $('lkCnt').textContent=ND(S.total%t);$('lkOf').textContent=T('of',{t});$('lkMala').textContent=m?T('malasDone',{m}):T('firstMala');
+  $('lkTime').textContent=ND(fmt(live()));$('lkMode').textContent=T(MK[S.mode])+(S.running?'':T('paused'));renderPledge();
 }
 let toastT=0;
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),3500)}
-async function copyText(btn,text,label){try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}catch(e){btn.textContent='Couldn’t copy'}setTimeout(()=>{btn.textContent=label},2000)}
+async function copyText(btn,text,key){try{await navigator.clipboard.writeText(text);btn.textContent=T('copied')}catch(e){btn.textContent=T('copyFail')}setTimeout(()=>{btn.textContent=T(key)},2000)}
 const line=r=>{const t=Math.max(1,num(r.target,108)),tot=num(r.total),m=Math.floor(tot/t),c=tot%t,dt=new Date(num(r.d));
-  return`${dt.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}: ${m} mala${m===1?'':'s'} of ${t}${c?` + ${c}`:''} = ${tot} pradakshina, ${fmt(num(r.ms))}`};
+  return T('line',{date:dt.toLocaleDateString(LOC[lang],{weekday:'short',month:'short',day:'numeric'}),m,t,c,tot,time:fmt(num(r.ms))})};
 
 /* controls */
 /* press-and-hold: touch events with preventDefault stop iPhone's own long-press from cancelling the hold */
@@ -566,10 +927,10 @@ function holdTo(el,ms,fn,cls,when,onShort){let t=null,on=false;
 }
 const mala=$('mala');
 mala.addEventListener('pointerdown',()=>audio());
-holdTo(mala,450,()=>add('hold'),'holding',()=>S.set.hold,()=>toast('Pocket-safe is on: press and hold'));
-mala.addEventListener('click',()=>{if(S.set.hold){toast('Pocket-safe is on: press and hold');return}add('tap')});
+holdTo(mala,450,()=>add('hold'),'holding',()=>S.set.hold,()=>toast(T('tPocket')));
+mala.addEventListener('click',()=>{if(S.set.hold){toast(T('tPocket'));return}add('tap')});
 mala.addEventListener('contextmenu',e=>e.preventDefault());
-document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;audio();sensorsOff();S.mode=r.value;cBase=cCum;gState='near';if(S.mode==='gps'&&!S.start)needStart=true;if(S.running)sensorsOn();if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”.');save();render()}));
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{if(!r.checked)return;audio();sensorsOff();S.mode=r.value;cBase=cCum;gState='near';if(S.mode==='gps'&&!S.start)needStart=true;if(S.running)sensorsOn();if(S.mode==='gps'&&!S.start)gNote('gStand');save();render()}));
 document.querySelectorAll('.modes label').forEach(l=>l.addEventListener('click',()=>{if(!l.querySelector('input').disabled)return;const b=$('frameNote');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash')}));
 [['sTarget','target',1,1008],['sIn','inR',2,30],['sOut','outR',4,100],['sMin','minLap',5,600],['sAcc','maxAcc',5,100],['sPledge','pledge',0,10000],['sPDone','pledgeDone',0,10000]].forEach(([id,k,lo,hi])=>{
   const el=$(id);el.value=k==='target'?S.target:S.set[k];
@@ -579,30 +940,30 @@ document.querySelectorAll('.modes label').forEach(l=>l.addEventListener('click',
 [['sTick','tick'],['sChime','chime'],['sHold','hold'],['sLoud','loud']].forEach(([id,k])=>{const el=$(id);el.checked=!!S.set[k];
   el.addEventListener('change',()=>{S.set[k]=el.checked;save();render();audio();if(el.checked&&(k==='tick'||k==='loud'))tick();else if(el.checked&&k==='chime')chime()})});
 let endArm=0,clrArm=0,plArm=0;
-$('pledgeNew').onclick=()=>{const b=$('pledgeNew');if(Date.now()-plArm>3000){plArm=Date.now();b.textContent='Tap again to start from zero';setTimeout(()=>{b.textContent='Start a new pledge from today'},3000);return}
-  plArm=0;S.pledgeFrom=Date.now();S.set.pledgeDone=0;$('sPDone').value=0;save();render();b.textContent='Start a new pledge from today';toast('New pledge started')};
+$('pledgeNew').onclick=()=>{const b=$('pledgeNew');if(Date.now()-plArm>3000){plArm=Date.now();b.textContent=T('pledgeConfirm');setTimeout(()=>{b.textContent=T('pledgeNew')},3000);return}
+  plArm=0;S.pledgeFrom=Date.now();S.set.pledgeDone=0;$('sPDone').value=0;save();render();b.textContent=T('pledgeNew');toast(T('tNewPledge'))};
 $('hist').addEventListener('click',e=>{const b=e.target.closest('.hdel');if(!b)return;const i=+b.dataset.i;clearTimeout(delT);
   if(delArm!==i){delArm=i;renderHist();delT=setTimeout(()=>{delArm=-1;renderHist()},3000);return}
   delArm=-1;S.hist.splice(i,1);save();render()});
 $('end').onclick=()=>{
   if(!S.total&&!live())return;
-  if(Date.now()-endArm>3000){endArm=Date.now();$('end').textContent='Tap to confirm';setTimeout(()=>{if(endArm&&Date.now()-endArm>=2900){endArm=0;$('end').textContent='End & save'}},3000);return}
-  endArm=0;$('end').textContent='End & save';pause();
-  if(!S.total){S.laps=[];S.elapsed=0;lastCount=0;gState='near';cCum=0;cBase=0;cPrev=null;save();render();toast('No rounds yet, so nothing was saved');return}
+  if(Date.now()-endArm>3000){endArm=Date.now();$('end').textContent=T('confirm');setTimeout(()=>{if(endArm&&Date.now()-endArm>=2900){endArm=0;$('end').textContent=T('end')}},3000);return}
+  endArm=0;$('end').textContent=T('end');pause();
+  if(!S.total){S.laps=[];S.elapsed=0;lastCount=0;gState='near';cCum=0;cBase=0;cPrev=null;save();render();toast(T('tNoRounds'));return}
   track('session-end');
   const r={d:Date.now(),total:S.total,target:S.target,ms:S.elapsed,avg:avgLap()};
   S.hist.unshift(r);if(S.hist.length>300)S.hist.length=300;S.total=0;S.laps=[];S.elapsed=0;lastCount=0;gState='near';cCum=0;cBase=0;cPrev=null;save();render();
   const m=Math.floor(r.total/r.target),c=r.total%r.target;
-  $('sumM').textContent=m;$('sumMl').innerHTML=`<b>${m===1?'mala':'malas'} of ${r.target}</b>`;
-  $('sumR').textContent=c?`+ ${c} more round${c>1?'s':''}`:'No extra rounds';
-  $('sumT').textContent=`${r.total} pradakshina in all · ${fmt(r.ms)}${r.avg?` · ${fmt(r.avg)} per round`:''}`;
+  $('sumM').textContent=ND(m);$('sumMl').innerHTML=`<b>${esc(T('sumMl',{m,t:r.target}))}</b>`;
+  $('sumR').textContent=c?T('sumR',{c}):T('sumNone');
+  $('sumT').textContent=T('sumT',{total:r.total,time:fmt(r.ms),avg:r.avg?fmt(r.avg):''});
   $('ov').classList.add('show');$('sumOk').focus();lastSum=r;
 };
 let lastSum=null;
-$('sumCopy').onclick=()=>{if(lastSum)copyText($('sumCopy'),'Pradakshina\n'+line(lastSum)+(lastSum.avg?`, ${fmt(lastSum.avg)} per round`:''),'Copy summary')};
-$('cpy').onclick=()=>copyText($('cpy'),'Pradakshina history\n'+S.hist.map(line).join('\n'),'Copy history');
+$('sumCopy').onclick=()=>{if(lastSum)copyText($('sumCopy'),T('copyTitle')+'\n'+line(lastSum)+(lastSum.avg?T('perRound',{avg:fmt(lastSum.avg)}):''),'sumCopy')};
+$('cpy').onclick=()=>copyText($('cpy'),T('histTitle')+'\n'+S.hist.map(line).join('\n'),'cpy');
 /* pocket lock */
-holdTo($('lkHold'),450,()=>add('hold'),'holding',null,()=>toast('Press and hold to add a round'));
+holdTo($('lkHold'),450,()=>add('hold'),'holding',null,()=>toast(T('tHoldAdd')));
 holdTo($('lkOpen'),1000,()=>{$('lock').hidden=true;$('lockBtn').focus()},'opening');
 $('lock').addEventListener('contextmenu',e=>e.preventDefault());
 $('lockBtn').onclick=()=>{track('lock-screen');if(!S.running)startRun();$('lock').hidden=false;renderLock()};
@@ -612,13 +973,25 @@ $('helpBtn').onclick=()=>{track('help-open');$('help').classList.add('show');$('
 $('helpOk').onclick=()=>{$('help').classList.remove('show');$('helpBtn').focus()};
 $('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').classList.remove('show');$('help').classList.remove('show')}});
-$('clr').onclick=()=>{if(Date.now()-clrArm>3000){clrArm=Date.now();$('clr').textContent='Tap again to clear all history';setTimeout(()=>{$('clr').textContent='Clear history'},3000);return}clrArm=0;S.hist=[];save();render();$('clr').textContent='Clear history'};
-setInterval(()=>{if(!S.running)return;$('sTime').textContent=fmt(live());renderLock();
+$('clr').onclick=()=>{if(Date.now()-clrArm>3000){clrArm=Date.now();$('clr').textContent=T('clrConfirm');setTimeout(()=>{$('clr').textContent=T('clr')},3000);return}clrArm=0;S.hist=[];save();render();$('clr').textContent=T('clr')};
+setInterval(()=>{if(!S.running)return;$('sTime').textContent=ND(fmt(live()));renderLock();
   if(S.mode==='compass'){if(cCum-cBase>=360&&Date.now()-lastCount>=S.set.minLap*1000)add('compass');renderCmp()}if(Date.now()-S.runAt>5000){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now();save()}},1000);
 window.addEventListener('pagehide',()=>{if(S.running){S.elapsed+=Date.now()-S.runAt;S.runAt=Date.now()}save()});
-if(S.mode==='gps'&&!S.start)gNote('Stand at your starting point and tap “Set start point here”, or just tap Start there.');
+if(S.mode==='gps'&&!S.start)gNote('gStandOr');
 if(wasRunning&&(S.total||S.elapsed))$('resumeNote').hidden=false;
-render();
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=T(el.dataset.t)});
+  document.querySelectorAll('[data-t-html]').forEach(el=>{el.innerHTML=T(el.dataset.tHtml)});
+  document.querySelectorAll('[data-t-aria]').forEach(el=>{el.setAttribute('aria-label',T(el.dataset.tAria))});
+  document.querySelectorAll('[data-t-ph]').forEach(el=>{el.placeholder=T(el.dataset.tPh)});
+  $('helpBody').innerHTML=T('helpHTML');$('lang').value=lang;
+  gNote(gN[0],gN[1]);cNote(cN);fbMsg(fbN[0],fbN[1]);fbCount();
+  $('end').textContent=T(endArm&&Date.now()-endArm<3000?'confirm':'end');
+  render();
+}
+$('lang').addEventListener('change',()=>{lang=L[$('lang').value]?$('lang').value:'en';S.lang=lang;save();applyLang();track('lang-'+lang)});
+applyLang();
 try{if('serviceWorker' in navigator&&!inFrame&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
